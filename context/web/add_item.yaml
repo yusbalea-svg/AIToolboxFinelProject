@@ -1,0 +1,159 @@
+sourceUrl: http://localhost:5173/
+screenTitle: Add item
+screenTitleSource: dialog
+extractionMode: autoCrawler
+crawlEngine: ruleBased
+screenIndex: 7
+discoveredVia:
+  fromScreen: All items
+  action: click
+  element:
+    role: button
+    name: Add item
+  decidedBy: rules
+extractionScope: modal
+extractedAt: '2026-12-03T19:04:44.953810+00:00'
+rootSelector: dialog.m-0.h-full.max-h-none
+a11yTree:
+  tag: dialog
+  name: Add item
+  children:
+  - tag: div
+    children:
+    - tag: div
+      children:
+      - tag: h2
+        id: item-form-title
+        role: heading
+        name: Add item
+      - tag: button
+        role: button
+        name: Close
+    - tag: form
+      role: form
+      children:
+      - tag: div
+        children:
+        - tag: fieldset
+          children:
+          - tag: legend
+            name: Category
+          - tag: div
+            children:
+            - tag: button
+              role: button
+              name: Gift Cards
+            - tag: button
+              role: button
+              name: Invoices & Warranties
+            - tag: button
+              role: button
+              name: Recipes
+            - tag: button
+              role: button
+              name: Credentials & Notes
+            - tag: button
+              role: button
+              name: Attachments
+        - tag: div
+          children:
+          - tag: label
+            name: Title
+            children:
+            - tag: span
+              name: '*'
+              hidden: true
+            - tag: span
+              name: (required)
+          - tag: input
+            id: item-title
+            role: textbox
+            name: 'Title*
+
+              (required)'
+        - tag: div
+          children:
+          - tag: div
+            children:
+            - tag: label
+              name: Store Name
+              children:
+              - tag: span
+                name: (optional)
+            - tag: input
+              id: field-store_name
+              role: textbox
+              name: Store Name(optional)
+          - tag: div
+            children:
+            - tag: label
+              name: Voucher Code
+              children:
+              - tag: span
+                name: (optional)
+            - tag: input
+              id: field-code
+              role: textbox
+              name: Voucher Code(optional)
+          - tag: div
+            children:
+            - tag: label
+              name: Amount (ILS)
+              children:
+              - tag: span
+                name: (optional)
+            - tag: input
+              id: field-amount
+              role: textbox
+              name: Amount (ILS)(optional)
+          - tag: div
+            children:
+            - tag: label
+              name: Expiration Date
+              children:
+              - tag: span
+                name: (optional)
+            - tag: input
+              id: field-expiration_date
+              role: textbox
+              name: Expiration Date(optional)
+        - tag: div
+          children:
+          - tag: label
+            name: File
+            children:
+            - tag: span
+              name: (optional)
+          - tag: div
+            children:
+            - tag: button
+              role: button
+              children:
+              - tag: span
+                name: Drop a file here or click to choose
+              - tag: span
+                id: file-drop-help
+                name: 'Supported: PNG, JPG, WEBP or PDF · up to 15 MB'
+            - tag: input
+              role: textbox
+              hidden: true
+        - tag: div
+          children:
+          - tag: label
+            name: Notes
+            children:
+            - tag: span
+              name: (optional)
+          - tag: textarea
+            id: item-notes
+            role: textbox
+            name: Notes(optional)
+      - tag: div
+        children:
+        - tag: button
+          role: button
+          name: Cancel
+        - tag: button
+          role: button
+          name: Save item
+duplicateCountSummary: {}

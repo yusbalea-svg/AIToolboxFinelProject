@@ -1,0 +1,286 @@
+sourceUrl: http://localhost:5173/
+screenTitle: All items
+screenTitleSource: heading
+extractionMode: autoCrawler
+crawlEngine: ruleBased
+screenIndex: 1
+extractionScope: page
+extractedAt: '2026-12-03T19:04:34.635123+00:00'
+rootSelector: body
+a11yTree:
+  tag: div
+  id: root
+  children:
+  - tag: div
+    children:
+    - tag: header
+      role: banner
+      children:
+      - tag: div
+        children:
+        - tag: h1
+          role: heading
+          name: Smart Pocket
+        - tag: label
+          children:
+          - tag: span
+            name: Search items
+          - tag: input
+            role: textbox
+            name: Search items
+        - tag: button
+          role: button
+          name: Add item
+    - tag: main
+      role: main
+      children:
+      - tag: div
+        children:
+        - tag: nav
+          role: tablist
+          name: Categories
+          children:
+          - tag: button
+            role: tab
+            name: All
+          - tag: button
+            role: tab
+            name: Gift Cards
+          - tag: button
+            role: tab
+            name: Invoices & Warranties
+          - tag: button
+            role: tab
+            name: Recipes
+          - tag: button
+            role: tab
+            name: Credentials & Notes
+          - tag: button
+            role: tab
+            name: Attachments
+        - tag: button
+          role: button
+          name: New category
+      - tag: div
+        children:
+        - tag: h2
+          role: heading
+          name: All items
+        - tag: span
+          name: 7 items
+      - tag: div
+        children:
+        - tag: button
+          role: button
+          name: Open Computer lenovo
+          children:
+          - tag: div
+            children:
+            - tag: img
+              role: img
+            - tag: span
+              name: PDF
+          - tag: div
+            children:
+            - tag: div
+              children:
+              - tag: span
+                name: Invoices & Warranties
+              - tag: h3
+                role: heading
+                name: Computer lenovo
+            - tag: dl
+              children:
+              - tag: div
+                children:
+                - tag: dt
+                  name: Store Name
+                - tag: dd
+                  name: lenovo
+              - tag: div
+                children:
+                - tag: dt
+                  name: Purchase Date
+                - tag: dd
+                  name: 4 Nov 2026
+              - tag: div
+                children:
+                - tag: dt
+                  name: Price (ILS)
+                - tag: dd
+                  name: 4,200
+        - tag: button
+          role: button
+          name: Open Email password
+          children:
+          - tag: div
+            children:
+            - tag: div
+              children:
+              - tag: span
+                name: Credentials & Notes
+              - tag: h3
+                role: heading
+                name: Email password
+            - tag: dl
+              children:
+              - tag: div
+                children:
+                - tag: dt
+                  name: Username
+                - tag: dd
+                  name: leah
+              - tag: div
+                children:
+                - tag: dt
+                  name: Code / PIN
+                - tag: dd
+                  name: '1111'
+        - tag: button
+          role: button
+          name: Open מתכון לכדורי שוקולד
+          children:
+          - tag: img
+            role: img
+          - tag: div
+            children:
+            - tag: span
+              name: Recipes
+            - tag: h3
+              role: heading
+              name: מתכון לכדורי שוקולד
+        - tag: button
+          role: button
+          name: Open Home Wi-Fi
+          children:
+          - tag: div
+            children:
+            - tag: div
+              children:
+              - tag: span
+                name: Credentials & Notes
+              - tag: h3
+                role: heading
+                name: Home Wi-Fi
+            - tag: dl
+              children:
+              - tag: div
+                children:
+                - tag: dt
+                  name: Website / Service
+                - tag: dd
+                  name: Router admin
+              - tag: div
+                children:
+                - tag: dt
+                  name: Username
+                - tag: dd
+                  name: admin
+              - tag: div
+                children:
+                - tag: dt
+                  name: Code / PIN
+                - tag: dd
+                  name: BlueSky-2024
+        - tag: button
+          role: button
+          name: Open Dishwasher warranty
+          children:
+          - tag: div
+            children:
+            - tag: div
+              children:
+              - tag: span
+                name: Invoices & Warranties
+              - tag: h3
+                role: heading
+                name: Dishwasher warranty
+            - tag: dl
+              children:
+              - tag: div
+                children:
+                - tag: dt
+                  name: Store Name
+                - tag: dd
+                  name: KSP
+              - tag: div
+                children:
+                - tag: dt
+                  name: Purchase Date
+                - tag: dd
+                  name: 14 Mar 2025
+              - tag: div
+                children:
+                - tag: dt
+                  name: Price (ILS)
+                - tag: dd
+                  name: 2,490
+        - tag: button
+          role: button
+          name: Open תו קנייה - שופרסל
+          children:
+          - tag: div
+            children:
+            - tag: div
+              children:
+              - tag: span
+                name: Gift Cards
+              - tag: h3
+                role: heading
+                name: תו קנייה - שופרסל
+            - tag: dl
+              children:
+              - tag: div
+                children:
+                - tag: dt
+                  name: Store Name
+                - tag: dd
+                  name: Shufersal
+              - tag: div
+                children:
+                - tag: dt
+                  name: Voucher Code
+                - tag: dd
+                  name: SH-99812
+              - tag: div
+                children:
+                - tag: dt
+                  name: Amount (ILS)
+                - tag: dd
+                  name: '100'
+        - tag: button
+          role: button
+          name: Open Zara Gift Card (Expired 15 days ago)
+          children:
+          - tag: span
+            name: Expired 15 days ago
+          - tag: div
+            children:
+            - tag: div
+              children:
+              - tag: span
+                name: Gift Cards
+              - tag: h3
+                role: heading
+                name: Zara Gift Card
+            - tag: dl
+              children:
+              - tag: div
+                children:
+                - tag: dt
+                  name: Store Name
+                - tag: dd
+                  name: Zara
+              - tag: div
+                children:
+                - tag: dt
+                  name: Voucher Code
+                - tag: dd
+                  name: ZARA-4821-7765
+              - tag: div
+                children:
+                - tag: dt
+                  name: Amount (ILS)
+                - tag: dd
+                  name: '250'
+duplicateCountSummary: {}

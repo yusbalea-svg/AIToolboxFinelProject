@@ -1,0 +1,94 @@
+{
+  "_source": "docs/test-cases/categorySeeding.md (FR-01, decided in Q-13, Q-21, Q-22: the original PRD seed)",
+  "category_tabs": [
+    "All",
+    "Gift Cards",
+    "Invoices & Warranties",
+    "Recipes",
+    "Credentials & Notes"
+  ],
+  "seeded_categories": {
+    "Gift Cards": [
+      [
+        "Store Name",
+        "text"
+      ],
+      [
+        "Voucher Code",
+        "text"
+      ],
+      [
+        "Amount (ILS)",
+        "number"
+      ],
+      [
+        "Expiration Date",
+        "date"
+      ]
+    ],
+    "Invoices & Warranties": [
+      [
+        "Store Name",
+        "text"
+      ],
+      [
+        "Purchase Date",
+        "date"
+      ],
+      [
+        "Price (ILS)",
+        "number"
+      ],
+      [
+        "Warranty Expiration",
+        "date"
+      ]
+    ],
+    "Recipes": [
+      [
+        "Cuisine",
+        "text"
+      ],
+      [
+        "Prep Time (min)",
+        "number"
+      ],
+      [
+        "Servings",
+        "number"
+      ]
+    ],
+    "Credentials & Notes": [
+      [
+        "Website / Service",
+        "text"
+      ],
+      [
+        "Username",
+        "text"
+      ],
+      [
+        "Code / PIN",
+        "text"
+      ]
+    ]
+  },
+  "seeded_appearance": {
+    "Gift Cards": {
+      "icon": "gift",
+      "color": "emerald"
+    },
+    "Invoices & Warranties": {
+      "icon": "receipt",
+      "color": "amber"
+    },
+    "Recipes": {
+      "icon": "chef-hat",
+      "color": "rose"
+    },
+    "Credentials & Notes": {
+      "icon": "key-round",
+      "color": "sky"
+    }
+  }
+}

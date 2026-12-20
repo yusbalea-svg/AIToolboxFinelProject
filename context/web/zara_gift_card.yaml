@@ -1,0 +1,100 @@
+sourceUrl: http://localhost:5173/
+screenTitle: Zara Gift Card
+screenTitleSource: dialog
+extractionMode: autoCrawler
+crawlEngine: ruleBased
+screenIndex: 15
+discoveredVia:
+  fromScreen: All items
+  action: click
+  element:
+    role: button
+    name: Open Zara Gift Card (Expired 15 days ago)
+  decidedBy: rules
+extractionScope: modal
+extractedAt: '2026-12-03T19:04:56.171587+00:00'
+rootSelector: dialog.m-0.h-full.max-h-none
+a11yTree:
+  tag: dialog
+  name: Zara Gift Card
+  children:
+  - tag: div
+    children:
+    - tag: div
+      children:
+      - tag: div
+        children:
+        - tag: span
+          name: Gift Cards
+        - tag: h2
+          id: item-detail-title
+          role: heading
+          name: Zara Gift Card
+      - tag: button
+        role: button
+        name: Close
+    - tag: div
+      children:
+      - tag: section
+        children:
+        - tag: h3
+          role: heading
+          name: Details
+        - tag: dl
+          children:
+          - tag: div
+            children:
+            - tag: dt
+              name: Store Name
+            - tag: dd
+              children:
+              - tag: span
+                name: Zara
+              - tag: button
+                role: button
+                name: Copy Store Name
+          - tag: div
+            children:
+            - tag: dt
+              name: Voucher Code
+            - tag: dd
+              children:
+              - tag: span
+                name: ZARA-4821-7765
+              - tag: button
+                role: button
+                name: Copy Voucher Code
+          - tag: div
+            children:
+            - tag: dt
+              name: Amount (ILS)
+            - tag: span
+              name: '250'
+          - tag: div
+            children:
+            - tag: dt
+              name: Expiration Date
+            - tag: span
+              children:
+              - tag: span
+                name: 18 Nov 2026
+              - tag: span
+                name: Expired 15 days ago
+      - tag: section
+        children:
+        - tag: h3
+          role: heading
+          name: Notes
+        - tag: p
+          name: No notes.
+      - tag: p
+        name: Added 4 Nov 2026, 09:51 · Updated 5 Nov 2026, 11:15
+    - tag: div
+      children:
+      - tag: button
+        role: button
+        name: Delete
+      - tag: button
+        role: button
+        name: Edit
+duplicateCountSummary: {}

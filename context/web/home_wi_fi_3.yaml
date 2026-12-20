@@ -1,0 +1,103 @@
+sourceUrl: http://localhost:5173/
+screenTitle: Home Wi-Fi
+screenTitleSource: dialog
+extractionMode: autoCrawler
+crawlEngine: ruleBased
+screenIndex: 22
+discoveredVia:
+  fromScreen: Home Wi-Fi
+  action: click
+  element:
+    role: button
+    name: Copy notes
+  decidedBy: rules
+extractionScope: modal
+extractedAt: '2026-12-03T19:06:21.646542+00:00'
+rootSelector: dialog.m-0.h-full.max-h-none
+a11yTree:
+  tag: dialog
+  name: Home Wi-Fi
+  children:
+  - tag: div
+    children:
+    - tag: div
+      children:
+      - tag: div
+        children:
+        - tag: span
+          name: Credentials & Notes
+        - tag: h2
+          id: item-detail-title
+          role: heading
+          name: Home Wi-Fi
+      - tag: button
+        role: button
+        name: Close
+    - tag: div
+      children:
+      - tag: section
+        children:
+        - tag: h3
+          role: heading
+          name: Details
+        - tag: dl
+          children:
+          - tag: div
+            children:
+            - tag: dt
+              name: Website / Service
+            - tag: dd
+              children:
+              - tag: span
+                name: Router admin
+              - tag: button
+                role: button
+                name: Copy Website / Service
+          - tag: div
+            children:
+            - tag: dt
+              name: Username
+            - tag: dd
+              children:
+              - tag: span
+                name: admin
+              - tag: button
+                role: button
+                name: Copy Username
+          - tag: div
+            children:
+            - tag: dt
+              name: Code / PIN
+            - tag: dd
+              children:
+              - tag: span
+                name: BlueSky-2024
+              - tag: button
+                role: button
+                name: Copied
+                duplicateCount: 2
+      - tag: section
+        children:
+        - tag: div
+          children:
+          - tag: h3
+            role: heading
+            name: Notes
+          - tag: button
+            role: button
+            name: Copied
+            duplicateCount: 2
+        - tag: p
+          name: Router is in the hallway closet.
+      - tag: p
+        name: Added 4 Nov 2026, 09:51
+    - tag: div
+      children:
+      - tag: button
+        role: button
+        name: Delete
+      - tag: button
+        role: button
+        name: Edit
+duplicateCountSummary:
+  button:Copied: 2

@@ -1,0 +1,152 @@
+sourceUrl: http://localhost:5173/
+screenTitle: Invoices & Warranties
+screenTitleSource: heading
+extractionMode: autoCrawler
+crawlEngine: ruleBased
+screenIndex: 3
+discoveredVia:
+  fromScreen: All items
+  action: click
+  element:
+    role: tab
+    name: Invoices & Warranties
+  decidedBy: rules
+extractionScope: page
+extractedAt: '2026-12-03T19:04:37.835703+00:00'
+rootSelector: body
+a11yTree:
+  tag: div
+  id: root
+  children:
+  - tag: div
+    children:
+    - tag: header
+      role: banner
+      children:
+      - tag: div
+        children:
+        - tag: h1
+          role: heading
+          name: Smart Pocket
+        - tag: label
+          children:
+          - tag: span
+            name: Search items
+          - tag: input
+            role: textbox
+            name: Search items
+        - tag: button
+          role: button
+          name: Add item
+    - tag: main
+      role: main
+      children:
+      - tag: div
+        children:
+        - tag: nav
+          role: tablist
+          name: Categories
+          children:
+          - tag: button
+            role: tab
+            name: All
+          - tag: button
+            role: tab
+            name: Gift Cards
+          - tag: button
+            role: tab
+            name: Invoices & Warranties
+          - tag: button
+            role: tab
+            name: Recipes
+          - tag: button
+            role: tab
+            name: Credentials & Notes
+          - tag: button
+            role: tab
+            name: Attachments
+        - tag: button
+          role: button
+          name: New category
+      - tag: div
+        children:
+        - tag: h2
+          role: heading
+          name: Invoices & Warranties
+        - tag: span
+          name: 2 items
+      - tag: div
+        children:
+        - tag: button
+          role: button
+          name: Open Computer lenovo
+          children:
+          - tag: div
+            children:
+            - tag: img
+              role: img
+            - tag: span
+              name: PDF
+          - tag: div
+            children:
+            - tag: div
+              children:
+              - tag: span
+                name: Invoices & Warranties
+              - tag: h3
+                role: heading
+                name: Computer lenovo
+            - tag: dl
+              children:
+              - tag: div
+                children:
+                - tag: dt
+                  name: Store Name
+                - tag: dd
+                  name: lenovo
+              - tag: div
+                children:
+                - tag: dt
+                  name: Purchase Date
+                - tag: dd
+                  name: 4 Nov 2026
+              - tag: div
+                children:
+                - tag: dt
+                  name: Price (ILS)
+                - tag: dd
+                  name: 4,200
+        - tag: button
+          role: button
+          name: Open Dishwasher warranty
+          children:
+          - tag: div
+            children:
+            - tag: div
+              children:
+              - tag: span
+                name: Invoices & Warranties
+              - tag: h3
+                role: heading
+                name: Dishwasher warranty
+            - tag: dl
+              children:
+              - tag: div
+                children:
+                - tag: dt
+                  name: Store Name
+                - tag: dd
+                  name: KSP
+              - tag: div
+                children:
+                - tag: dt
+                  name: Purchase Date
+                - tag: dd
+                  name: 14 Mar 2025
+              - tag: div
+                children:
+                - tag: dt
+                  name: Price (ILS)
+                - tag: dd
+                  name: 2,490
+duplicateCountSummary: {}

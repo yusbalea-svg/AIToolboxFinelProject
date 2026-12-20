@@ -1,0 +1,221 @@
+sourceUrl: http://localhost:5173/
+screenTitle: New category
+screenTitleSource: dialog
+extractionMode: autoCrawler
+crawlEngine: ruleBased
+screenIndex: 8
+discoveredVia:
+  fromScreen: All items
+  action: click
+  element:
+    role: button
+    name: New category
+  decidedBy: rules
+extractionScope: modal
+extractedAt: '2026-12-03T19:04:46.306922+00:00'
+rootSelector: dialog.m-0.h-full.max-h-none
+a11yTree:
+  tag: dialog
+  name: New category
+  children:
+  - tag: div
+    children:
+    - tag: div
+      children:
+      - tag: h2
+        id: new-category-title
+        role: heading
+        name: New category
+      - tag: button
+        role: button
+        name: Close
+    - tag: form
+      role: form
+      children:
+      - tag: div
+        children:
+        - tag: div
+          children:
+          - tag: label
+            name: Name
+            children:
+            - tag: span
+              name: '*'
+              hidden: true
+            - tag: span
+              name: (required)
+          - tag: input
+            id: category-name
+            role: textbox
+            name: 'Name*
+
+              (required)'
+        - tag: fieldset
+          children:
+          - tag: legend
+            name: Icon
+          - tag: div
+            children:
+            - tag: button
+              role: button
+              name: gift
+            - tag: button
+              role: button
+              name: receipt
+            - tag: button
+              role: button
+              name: chef hat
+            - tag: button
+              role: button
+              name: key round
+            - tag: button
+              role: button
+              name: plane
+            - tag: button
+              role: button
+              name: credit card
+            - tag: button
+              role: button
+              name: ticket
+            - tag: button
+              role: button
+              name: shopping bag
+            - tag: button
+              role: button
+              name: file text
+            - tag: button
+              role: button
+              name: house
+            - tag: button
+              role: button
+              name: car
+            - tag: button
+              role: button
+              name: heart
+            - tag: button
+              role: button
+              name: pill
+            - tag: button
+              role: button
+              name: graduation cap
+            - tag: button
+              role: button
+              name: briefcase
+            - tag: button
+              role: button
+              name: landmark
+            - tag: button
+              role: button
+              name: laptop
+            - tag: button
+              role: button
+              name: wrench
+            - tag: button
+              role: button
+              name: shirt
+            - tag: button
+              role: button
+              name: dumbbell
+            - tag: button
+              role: button
+              name: paw print
+            - tag: button
+              role: button
+              name: baby
+            - tag: button
+              role: button
+              name: book open
+            - tag: button
+              role: button
+              name: star
+            - tag: button
+              role: button
+              name: folder
+        - tag: fieldset
+          children:
+          - tag: legend
+            name: Color
+          - tag: div
+            children:
+            - tag: button
+              role: button
+              name: emerald
+            - tag: button
+              role: button
+              name: amber
+            - tag: button
+              role: button
+              name: rose
+            - tag: button
+              role: button
+              name: sky
+            - tag: button
+              role: button
+              name: blue
+            - tag: button
+              role: button
+              name: indigo
+            - tag: button
+              role: button
+              name: violet
+            - tag: button
+              role: button
+              name: pink
+            - tag: button
+              role: button
+              name: orange
+            - tag: button
+              role: button
+              name: teal
+            - tag: button
+              role: button
+              name: lime
+            - tag: button
+              role: button
+              name: slate
+        - tag: fieldset
+          children:
+          - tag: legend
+            name: Fields
+            children:
+            - tag: span
+              name: (optional)
+          - tag: p
+            name: The details you fill in for each item in this category. Every item
+              also gets a title, notes and a file.
+          - tag: div
+            children:
+            - tag: input
+              role: textbox
+              name: Field 1 name
+            - tag: select
+              role: combobox
+              name: Field 1 type
+              children:
+              - tag: option
+                name: Text
+              - tag: option
+                name: Number
+              - tag: option
+                name: Date
+            - tag: button
+              role: button
+              name: Remove field 1
+          - tag: button
+            role: button
+            name: Add field
+        - tag: div
+          children:
+          - tag: p
+            name: Preview
+          - tag: span
+            name: New category
+      - tag: div
+        children:
+        - tag: button
+          role: button
+          name: Cancel
+        - tag: button
+          role: button
+          name: Create category
+duplicateCountSummary: {}

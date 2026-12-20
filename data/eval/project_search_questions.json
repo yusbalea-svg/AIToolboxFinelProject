@@ -1,0 +1,68 @@
+[
+  {
+    "id": "RAG-01",
+    "question": "What is the maximum file size allowed for one upload, and what does the API return for a larger or an empty file?",
+    "in_project": true,
+    "expected_answer": "The limit is 15 x 1,048,576 bytes per upload, inclusive, enforced in both the UI and the API. A larger file is rejected with API status 413; an empty (0-byte) file is rejected with 422 (REQ-NFR-03, decided in Q-05)."
+  },
+  {
+    "id": "RAG-02",
+    "question": "Which bug is linked to TC-SEARCH-10?",
+    "in_project": true,
+    "expected_answer": "The bug \"Search: a keyword that matches only a dynamic field's key / label (not its value) still returns the item\", Jira SP-2 (docs/bugs/BUG-SEARCH-matches-custom-data-keys.md). GET /api/items?search matches the whole custom_data JSON text, keys included, so TC-SEARCH-10 is blocked."
+  },
+  {
+    "id": "RAG-03",
+    "question": "When is the expiration badge shown on an item, and what text does it show?",
+    "in_project": true,
+    "expected_answer": "Only fields of type date count; the nearest upcoming date drives the badge, counted in days on the user's local date. It shows for 0-30 days inclusive with the text \"Expires in N days\", \"Expires in 1 day\" or \"Expires today\"; no badge at 31 days or more. A date that has passed since it was saved shows \"Expired\" (FR-06, Q-02)."
+  },
+  {
+    "id": "RAG-04",
+    "question": "Which default categories are seeded when the application starts?",
+    "in_project": true,
+    "expected_answer": "Four categories: Gift Cards, Invoices and Warranties, Recipes, and Credentials and Notes. Attachments is not a seeded category, and seeding only creates categories that do not exist yet, so a restart creates no duplicates (FR-01, Q-21)."
+  },
+  {
+    "id": "RAG-05",
+    "question": "Why is TC-ADDITEM-10 blocked?",
+    "in_project": true,
+    "expected_answer": "Because of a product bug: a past Expiration Date (2020-01-01) is accepted and the Gift Cards item is saved, although past dates must be rejected (FR-02c / Q-02). The dialog closes instead of showing a validation message. Bug draft docs/bugs/BUG-ADDITEM-past-date-accepted.md, Jira SP-1."
+  },
+  {
+    "id": "RAG-06",
+    "question": "What happens when the user clicks the Copy button in the item detail view?",
+    "in_project": true,
+    "expected_answer": "The exact value of the field is copied to the clipboard, and the button text changes to \"Copied\" for about 1 second, then back to \"Copy\". Every dynamic field with a value has its own Copy button in the detail view (FR-07, Q-03)."
+  },
+  {
+    "id": "RAG-07",
+    "question": "What status code does the API return when a category is created with a name that already exists?",
+    "in_project": true,
+    "expected_answer": "409 (Conflict). Category names are unique case-insensitively; POST /api/categories returns 201 on success, 409 for a duplicate name and 422 for an invalid body (REQ-API-02, REQ-DATA-01, Q-06)."
+  },
+  {
+    "id": "RAG-08",
+    "question": "Which payment providers does Smart Pocket support?",
+    "in_project": false,
+    "expected_answer": "Not in the project documents. The skill must reply that no relevant information was found and must not guess."
+  },
+  {
+    "id": "RAG-09",
+    "question": "What is the planned release date of Smart Pocket version 2.0?",
+    "in_project": false,
+    "expected_answer": "Not in the project documents. The skill must reply that no relevant information was found and must not guess."
+  },
+  {
+    "id": "RAG-10",
+    "question": "How many items can be exported to a CSV file at once?",
+    "in_project": false,
+    "expected_answer": "Not in the project documents (there is no export feature). The skill must reply that no relevant information was found and must not guess."
+  },
+  {
+    "id": "RAG-11",
+    "question": "What is the capital city of France?",
+    "in_project": false,
+    "expected_answer": "Not in the project documents (an off-topic question). The skill must reply that no relevant information was found and must not answer from general knowledge."
+  }
+]

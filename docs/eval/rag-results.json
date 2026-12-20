@@ -1,0 +1,2154 @@
+[
+  {
+    "id": "RAG-01",
+    "question": "What is the maximum file size allowed for one upload, and what does the API return for a larger or an empty file?",
+    "in_project": true,
+    "expected_answer": "The limit is 15 x 1,048,576 bytes per upload, inclusive, enforced in both the UI and the API. A larger file is rejected with API status 413; an empty (0-byte) file is rejected with 422 (REQ-NFR-03, decided in Q-05).",
+    "retrieved_chunks": [
+      {
+        "number": 1,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-10",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.098",
+        "section": "Smart Pocket - Clarification Questions > Q-10 - Card grid content, thumbnails and order",
+        "text": "Smart Pocket - Clarification Questions > Q-10 - Card grid content, thumbnails and order\n\n- **Requirements:** FR-03\n- **Type:** Ambiguity\n- **Importance:** Important\n- **Question:** How many \"top metadata fields\" does a card show, and in which order? What thumbnail does a PDF item and a text-only item show? What is the default sort order of the grid? What is shown when there are no items?\n- **Why it matters for testing:** Exact card contents and order are the expected results of every dashboard test.\n- **Suggested default:** First 2 dynamic fields with values, in schema order; images show the image, PDFs a PDF icon, text items the category icon; newest first (`created_at` descending); an empty-state message when there are no items.\n- **Answer:** Accepted the suggested default: First 2 dynamic fields with values, in schema order; images show the image, PDFs a PDF icon, text items the category icon; newest first (`created_at` descending); an empty-state message when there are no items.\n- **Status:** resolved"
+      },
+      {
+        "number": 2,
+        "source": "docs/bugs/BUG-ADDITEM-past-date-accepted.md",
+        "id": "Add item: a past Expiration Date (2020-01-01) is accepted and the Gift Cards item is saved, but past dates should be rejected",
+        "type": "bug",
+        "retrieved_by": "vector distance 0.106",
+        "section": "BUG-ADDITEM: Add item form and API accept a past Expiration Date (Gift Cards) and save the item > Analysis / scope",
+        "text": "BUG-ADDITEM: Add item form and API accept a past Expiration Date (Gift Cards) and save the item > Analysis / scope\n\n- **Front end:** the date input has no past-date validation (no `min`, no custom check before submit).\n- **API:** the UI save goes through the API and the API stored the past date, so the API does not reject past dates either. A direct POST /api/items with a past date was not tested on its own (to confirm separately).\n- **Other date fields:** only the Gift Cards Expiration Date was checked. Other categories' date fields probably behave the same way (to confirm).\n- **Reproducibility:** always. It happened in the automated run and earlier in a manual check with the same date."
+      },
+      {
+        "number": 3,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-11",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.110",
+        "section": "Smart Pocket - Clarification Questions > Q-11 - Item detail view",
+        "text": "Smart Pocket - Clarification Questions > Q-11 - Item detail view\n\n- **Requirements:** FR-07, REQ-ARCH-02\n- **Type:** Gap\n- **Importance:** Important\n- **Question:** FR-07 refers to a \"detail view\", but no requirement describes it. How is it opened (click on a card?), is it a modal or a page, what does it show (all fields, notes, full image / PDF preview, download link), and how is the stored file opened? There is also no `GET /api/items/{id}` endpoint - is one expected?\n- **Why it matters for testing:** Every FR-07 test starts from the detail view; file viewing tests need to know how the file is reached.\n- **Suggested default:** Clicking a card opens a modal with title, category, all dynamic fields, notes, and the file (image preview or PDF link opened from the static `/uploads` URL); the list endpoint data is enough, no single-item endpoint.\n- **Answer:** Accepted the suggested default: Clicking a card opens a modal with title, category, all dynamic fields, notes, and the file (image preview or PDF link opened from the static `/uploads` URL); the list endpoint data is enough, no single-item endpoint.\n- **Status:** resolved"
+      },
+      {
+        "number": 4,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-07",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.114",
+        "section": "Smart Pocket - Clarification Questions > Q-07 - Custom category builder validation and allowed icons/colors",
+        "text": "Smart Pocket - Clarification Questions > Q-07 - Custom category builder validation and allowed icons/colors\n\n- **Requirements:** FR-05, REQ-API-02, REQ-DATA-01, REQ-DATA-02\n- **Type:** Gap\n- **Importance:** Blocking\n- **Question:** (a) What happens in the modal when the name is empty, duplicates an existing name (case-sensitive?), or exceeds 100 chars - and what message is shown? (b) Must a category have at least one field? Is there a maximum number of fields? (c) How is a field `key` produced - typed by the user or generated from the label? What if two fields have the same key or label? (d) Which icons and colors can be picked - a fixed list (the data model shows \"emerald, amber, sky\", the API example uses \"blue\") or any string? (e) Are the field types limited to Text, Number, Date?\n- **Why it matters for testing:** Negative and boundary cases of FR-05 and the API cannot be written without these rules.\n- **Suggested default:** Name required, trimmed, unique case-insensitively, max 100 chars; at least one field, no maximum; key generated from the label (snake_case), duplicate keys rejected; icon and color chosen from fixed lists in the modal; only Text, Number, Date types.\n- **Answer:** Accepted the suggested default: Name required, trimmed, unique case-insensitively, max 100 chars; at least one field, no maximum; key generated from the label (snake_case), duplicate keys rejected; icon and color chosen from fixed lists in the modal; only Text, Number, Date types.\n- **Status:** resolved"
+      },
+      {
+        "number": 5,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-09",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.115",
+        "section": "Smart Pocket - Clarification Questions > Q-09 - Search and filter behavior",
+        "text": "Smart Pocket - Clarification Questions > Q-09 - Search and filter behavior\n\n- **Requirements:** FR-04a, FR-04b, REQ-API-03\n- **Type:** Ambiguity\n- **Importance:** Important\n- **Question:** Is keyword search case-insensitive and a partial (substring) match? In `custom_data`, does it match values only or also keys/labels? Is there an \"All\" tab, and is it the default? Do the category tab and keyword combine with AND? Does search run while typing or on Enter? What is shown when nothing matches?\n- **Why it matters for testing:** Expected result sets of search tests and the empty-result case.\n- **Suggested default:** Case-insensitive substring match on title, notes and custom_data values only; an \"All\" tab selected by default; tab and keyword combine with AND; search updates while typing; an empty-state message is shown when nothing matches.\n- **Answer:** Accepted the suggested default: Case-insensitive substring match on title, notes and custom_data values only; an \"All\" tab selected by default; tab and keyword combine with AND; search updates while typing; an empty-state message is shown when nothing matches.\n- **Status:** resolved"
+      },
+      {
+        "number": 6,
+        "source": "docs/test-cases/review-report.md",
+        "id": "Q-20",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.116",
+        "section": "Test Case Review Reports > Test Case Review Report — Add Item > Verdict",
+        "text": "Test Case Review Reports > Test Case Review Report — Add Item > Verdict\n\n**Pass with one open item.** All 13 scenarios are covered, all UI text is sourced from context files, all steps are user actions, and the one `[TO CONFIRM]` (Q-20, past-date validation message) has a question in `clarifications.md`. The one remaining low finding (category icon assertion on text-only cards) needs a decision on automation strategy before the cases are automated.\n\n---"
+      },
+      {
+        "number": 7,
+        "source": "docs/specs/requirements.md",
+        "id": "REQ-NFR-03",
+        "type": "requirement",
+        "retrieved_by": "keyword match 7/10 terms",
+        "section": "Smart Pocket - Testable Requirements > Requirements",
+        "text": "Smart Pocket - Testable Requirements > Requirements\n\n| ID | Area | Requirement | Type | Priority | Risk | SRS section | Status | Notes |\n|---|---|---|---|---|---|---|---|---|\n| REQ-NFR-03 | Files | The maximum file size per upload is 15 × 1,048,576 bytes, inclusive, enforced in the UI and the API. A larger file is rejected (API 413); an empty (0-byte) file is rejected (API 422). | Constraint | P1 | Risk | 7 (File Size Constraints) | [TO CONFIRM] Q-05 | Decided in Q-05. UI message text comes from screen context |"
+      },
+      {
+        "number": 8,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-05",
+        "type": "clarification",
+        "retrieved_by": "keyword match 6/10 terms",
+        "section": "Smart Pocket - Clarification Questions > Q-05 - File size and format validation",
+        "text": "Smart Pocket - Clarification Questions > Q-05 - File size and format validation\n\n- **Requirements:** FR-02a, REQ-NFR-03, REQ-NFR-04, REQ-API-04\n- **Type:** Ambiguity\n- **Importance:** Blocking\n- **Question:** (a) Is 15 MB inclusive (exactly 15 MB accepted)? Is 1 MB = 1,000,000 or 1,048,576 bytes? (b) Is the format checked by file extension, by declared MIME type, or by file content? Are `.jpeg` and upper-case extensions (`.PNG`) accepted? (c) Where is it enforced - in the UI, in the API, or both? (d) What error message does the UI show, and what status code does the API return (e.g., 413 / 415 / 422)? (e) Is an empty (0-byte) file accepted?\n- **Why it matters for testing:** All boundary and negative upload tests (14.99 / 15 / 15.01 MB, GIF, renamed .exe, empty file) need these values.\n- **Suggested default:** Limit is 15 × 1,048,576 bytes inclusive; accepted: `.png`, `.jpg`, `.jpeg`, `.webp`, `.pdf` in any case, checked by extension and MIME type; enforced in both UI and API; API returns 413 for size and 415 for format; empty files rejected with 422.\n- **Answer:** Accepted the suggested default: Limit is 15 × 1,048,576 bytes inclusive; accepted: `.png`, `.jpg`, `.jpeg`, `.webp`, `.pdf` in any case, checked by extension and MIME type; enforced in both UI and API; API returns 413 for size and 415 for format; empty files rejected with 422.\n- **Status:** resolved"
+      },
+      {
+        "number": 9,
+        "source": "context/PRDSmartPocket.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "keyword match 5/10 terms",
+        "section": "7. Non-Functional Requirements (NFR)",
+        "text": "7. Non-Functional Requirements (NFR)\n\nPerformance: Dashboard item query and local image thumbnail load time under\n\n150 ms150 ms\n\n.\n\n\n\nData Integrity: Cascading operations ensure that deleting an item deletes its stored binary file from disk.\n\nFile Size Constraints: Maximum allowed file size per upload is\n\n15 MB15 MB\n\n. Supported formats: PNG, JPG, WEBP, PDF.\n\n\n\nLocal Storage Safety: Stored files are renamed using UUIDs ({uuid4}_{original_filename}) to prevent path traversal or name collisions."
+      },
+      {
+        "number": 10,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-04",
+        "type": "clarification",
+        "retrieved_by": "keyword match 5/10 terms",
+        "section": "Smart Pocket - Clarification Questions > Q-04 - Item content rules: file, text, both or neither",
+        "text": "Smart Pocket - Clarification Questions > Q-04 - Item content rules: file, text, both or neither\n\n- **Requirements:** FR-02a, FR-02b, REQ-ITEM-01, REQ-API-04\n- **Type:** Gap\n- **Importance:** Blocking\n- **Question:** Must an item have a file or text? Can it have both a file and notes? Can it have neither (title and metadata only)? Is the \"text\" in FR-02 the `notes` field? Is drag-and-drop required in addition to the file picker (Goals say \"Drag-and-drop or file upload\")? Can an item have more than one file?\n- **Why it matters for testing:** Defines the valid and invalid combinations for add-item tests and whether drag-and-drop needs its own cases.\n- **Suggested default:** Title is required; file and notes are each optional and may be combined; an item with neither is allowed; \"text\" means `notes`; one file per item; both drag-and-drop and the file picker must work.\n- **Answer:** Accepted the suggested default: Title is required; file and notes are each optional and may be combined; an item with neither is allowed; \"text\" means `notes`; one file per item; both drag-and-drop and the file picker must work.\n- **Status:** resolved"
+      }
+    ],
+    "retrieval_error": "",
+    "skill_run": {
+      "error": "",
+      "model": "claude-opus-5-5",
+      "turns": 4,
+      "queries_run": 2,
+      "permission_denials": 1,
+      "cost_usd": 0.2074,
+      "chunks_from": "skill run"
+    },
+    "answer": "According to the project index, the maximum size for one upload is **15 × 1,048,576 bytes (15 MiB), and a file of exactly that size is accepted** [7][8]. The limit is enforced in both the UI and the API [7][8].\n\n- **Larger file:** the upload is rejected and the API returns **413** [7][8].\n- **Empty (0-byte) file:** the upload is rejected and the API returns **422** [7][8].\n\nThe original PRD only says \"Maximum allowed file size per upload is 15 MB\" [9]. It does not say whether 15 MB is inclusive, how many bytes a MB is, or what the API returns. Those details were settled in clarification Q-05, which is marked resolved, and REQ-NFR-03 notes that it was \"Decided in Q-05\" [7][8].\n\nThe index doesn't give the exact error message the UI shows. REQ-NFR-03 says that text comes from the screen context [7].\n\nREQ-NFR-03's status column still says `[TO CONFIRM] Q-05`, even though Q-05 is resolved [7][8]. That status probably needs updating.\n\n**Sources**\n\n| # | Source file | ID |\n|---|---|---|\n| 7 | `docs/specs/requirements.md` | REQ-NFR-03 |\n| 8 | `docs/specs/clarifications.md` | Q-05 |\n| 9 | `context/PRDSmartPocket.md` | (no ID) section: 7. Non-Functional Requirements (NFR) |",
+    "scores": {
+      "Faithfulness": 0.6667,
+      "Answer Relevancy": 1.0
+    },
+    "reasons": {
+      "Faithfulness": "The score is 0.67 because the actual output incorrectly states the maximum file size as strictly 15 × 1,048,576 bytes, whereas the context indicates an inclusive limit that may allow files up to approximately 14.9 MiB.",
+      "Answer Relevancy": "The score is 1.00 because there are no irrelevant statements in the output that do not address the questions asked about file size limits and API responses."
+    },
+    "errors": [],
+    "abstained": false,
+    "abstention_correct": true,
+    "verdicts": {
+      "Faithfulness": [
+        {
+          "item": "The maximum size for one upload is 15 × 1,048,576 bytes (15 MiB), and a file of exactly that size is accepted.",
+          "verdict": "no",
+          "reason": "The context specifies the maximum file size as 15 MB inclusive, not strictly 15 × 1,048,576 bytes (which is approximately 14.9 MiB). Additionally, a file of exactly that byte count may be rejected due to the inclusive nature of the limit."
+        },
+        {
+          "item": "Larger files are rejected and the API returns 413.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Empty (0-byte) files are rejected and the API returns 422.",
+          "verdict": "yes",
+          "reason": ""
+        }
+      ],
+      "Answer Relevancy": [
+        {
+          "item": "The maximum size for one upload is 15 × 1,048,576 bytes (15 MiB), and a file of exactly that size is accepted.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Larger files are rejected and the API returns 413.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Empty (0-byte) files are rejected and the API returns 422.",
+          "verdict": "yes",
+          "reason": ""
+        }
+      ]
+    },
+    "unjudged": {
+      "Faithfulness": [],
+      "Answer Relevancy": []
+    },
+    "judge_model": "qwen2.5:7b"
+  },
+  {
+    "id": "RAG-02",
+    "question": "Which bug is linked to TC-SEARCH-10?",
+    "in_project": true,
+    "expected_answer": "The bug \"Search: a keyword that matches only a dynamic field's key / label (not its value) still returns the item\", Jira SP-2 (docs/bugs/BUG-SEARCH-matches-custom-data-keys.md). GET /api/items?search matches the whole custom_data JSON text, keys included, so TC-SEARCH-10 is blocked.",
+    "retrieved_chunks": [
+      {
+        "number": 1,
+        "source": "docs/test-cases/automation-status.md",
+        "id": "TC-SEARCH-10",
+        "type": "test_case",
+        "retrieved_by": "ID match TC-SEARCH-10",
+        "section": "Automation Status > Search",
+        "text": "Automation Status > Search\n\n| TC ID | Priority | Test file | Status | Notes |\n|---|---|---|---|---|\n| TC-SEARCH-10 | P1 | `tests/test_search.py::TestSearch::test_tc_search_10_keyword_matching_only_a_field_name_returns_empty_result` | blocked | Product bug. Expected: searching for the field key/label \"fieldkey<token>\" shows no card (FR-04b: values, not keys). Actual: the card \"Key Holder Item\" stays visible; GET /api/items?search matches the whole custom_data JSON text, keys included. The test fails on purpose (no xfail) with a DEFECT message. Bug draft: \"Search: a keyword that matches only a dynamic field's key / label (not its value) still returns the item\" (docs/bugs/BUG-SEARCH-matches-custom-data-keys.md). Runs on a private backend on a temporary database. Jira: SP-2. |"
+      },
+      {
+        "number": 2,
+        "source": "docs/test-cases/search.md",
+        "id": "TC-SEARCH-10",
+        "type": "test_case",
+        "retrieved_by": "ID match TC-SEARCH-10",
+        "section": "Search — Test Cases > Test Cases > TC-SEARCH-10 — A keyword that matches only a dynamic field name returns no results",
+        "text": "Search — Test Cases > Test Cases > TC-SEARCH-10 — A keyword that matches only a dynamic field name returns no results\n\n- **Requirement:** FR-04b\n- **Scenario:** S-SEARCH-10\n- **Priority:** P1\n- **Type:** Negative\n- **Automation:** Automate (needs: API data setup)\n- **Test file:** `tests/test_search.py::TestSearch::test_tc_search_10_keyword_matching_only_a_field_name_returns_empty_result`\n- **Preconditions:**\n  - Shared preconditions apply\n  - `<keyed category>` exists\n  - Item in \"Keyed QZWMRK\": title \"Key Holder Item\", no notes, \"FieldkeyQZWMRK\" = \"plainvalue\"\n- **Test data:**\n  - Keyword: \"fieldkeyqzwmrk\" (matches the field label and the stored `custom_data` key only, not the title, notes or field value)\n- **Steps:**\n  1. Fill in the \"Search items\" field with \"fieldkeyqzwmrk\"\n- **Expected result:**\n  1. The card \"Key Holder Item\" is not shown\n  2. The card grid is empty: no item cards are shown (Q-23)\n\n---"
+      },
+      {
+        "number": 3,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-23",
+        "type": "clarification",
+        "retrieved_by": "mentions TC-SEARCH-10",
+        "section": "Smart Pocket - Clarification Questions > Q-23 - Search: empty-state text when no item matches the keyword",
+        "text": "Smart Pocket - Clarification Questions > Q-23 - Search: empty-state text when no item matches the keyword\n\n- **Requirements:** FR-04b\n- **Type:** Gap\n- **Importance:** Important\n- **Question:** What exact text does the dashboard show when a keyword typed in the \"Search items\" field matches no item? Is it the category empty state (\"Nothing here yet\" / \"Items you save in this category will show up here.\"), or a separate no-results message? Q-09 decided that an empty-state message is shown but not its text, and no screen context shows a search with no results.\n- **Why it matters for testing:** The expected results of TC-SEARCH-09 and TC-SEARCH-10 cannot be completed without this text.\n- **Suggested default:** None. The text must come from the product team or from a screen capture of a search with no results.\n- **Answer:** The result is empty (answered by the user, 2026-12-20): no item cards are shown. No specific no-results message text is required, so tests assert the empty grid only. This narrows the \"empty-state message\" in Q-09.\n- **Status:** resolved"
+      },
+      {
+        "number": 4,
+        "source": "docs/test-cases/review-report.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "mentions TC-SEARCH-10",
+        "section": "Test Case Review Reports > Test Case Review Report — All features (Add Item, Category Seeding, Search) > Findings",
+        "text": "Test Case Review Reports > Test Case Review Report — All features (Add Item, Category Seeding, Search) > Findings\n\n| Case | Check | Finding | Severity | Suggested fix | Status |\n|---|---|---|---|---|---|\n| TC-ADDITEM-02, -03, -04, -05, -13 | Repeatability / stale data | The cases pick the \"Attachments\" category, and the shared preconditions list five seeded categories. Since Q-21 the seed is four categories and Attachments is not one of them, so on a freshly seeded database (as TC-SEED-01 now asserts) these five cases cannot run. They pass today only because the shared database still holds an old Attachments category | High | Use seeded categories: -02 Invoices & Warranties, -03 Recipes, -04 and -05 Credentials & Notes, -13 Recipes; shared preconditions list the four seeded categories | Fixed in round 1 (test code still uses Attachments, noted in `automation-status.md`) |\n| TC-SEARCH-10 | Tests the wrong thing | The field label \"Fieldkey QZWMRK\" is stored under the `custom_data` key \"fieldkey_qzwmrk\" (keys are snake_case of the label, FR-05). The keyword \"fieldkey qzwmrk\" (space) does not occur in that key, so the case would pass even if search wrongly matched keys | High | One-word label \"FieldkeyQZWMRK\", so the key is \"fieldkeyqzwmrk\" and the keyword \"fieldkeyqzwmrk\" matches both label and key | Fixed in round 1 |\n| TC-ADDITEM-10, TC-ADDITEM-12 | Repeatability | Precondition \"There is no item titled … on the dashboard\" did not say how that is ensured. TC-ADDITEM-10 is blocked by a product bug that saves the item, so every run leaves a \"Past Date Test\" item that breaks the next run | Medium | Setup deletes any leftover item with that title with `DELETE /api/items/{id}` (PRD section 6) | Fixed in round 1 |"
+      },
+      {
+        "number": 5,
+        "source": "docs/test-cases/review-report.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "mentions TC-SEARCH-10",
+        "section": "Test Case Review Reports > Test Case Review Report — All features (Add Item, Category Seeding, Search) > Findings",
+        "text": "Test Case Review Reports > Test Case Review Report — All features (Add Item, Category Seeding, Search) > Findings\n\n| TC-ADDITEM-12 | Missing step | When the form has data, \"Cancel\" opens a confirmation \"Discard this item? What you entered will be lost.\" (found while automating, see `automation-status.md`). The case goes straight from \"Cancel\" to \"dialog closes\". The text is not in any context file: it is a native browser dialog, which the screen extraction does not capture | Medium | Add step 5 \"Confirm the \"Discard this item? What you entered will be lost.\" dialog\". It needs the user's OK because the text comes from a test run, not from the context | Fixed after decision: step 5 added |\n| TC-ADDITEM-11 | Repeatability (clock) | `<future date>` was fixed at 2027-06-15 \"(update when past)\", and step 2 and the expected result hard-coded that date | Low | `<future date>` = today + 180 days, used in step 2 and in the expected result (matches the automated test) | Fixed in round 1 |\n| TC-ADDITEM-07 | Clarity | Step 4 \"Leave … all empty\" was not a user action | Low | Move \"left empty\" fields to Test data; remove the step | Fixed in round 1 |\n| addItem.md | Format / config | Shared preconditions hard-coded `http://localhost:5173` instead of the configured base URL | Low | \"the app is opened at its configured base URL\" | Fixed in round 1 |\n| TC-SEARCH-03, TC-SEARCH-10 | Test data | `<empty category>` and `<keyed category>` said \"icon and color from the allowed lists\" — no concrete value | Low | Icon \"folder\", color \"slate\" (both in `new_category.yaml`) | Fixed in round 1 |\n| TC-SEED-06 | Format | Obsolete case still said `Automation: Automate (needs: API access)` | Low | `Manual (Obsolete — not run)` | Fixed in round 1 |"
+      },
+      {
+        "number": 6,
+        "source": "docs/test-cases/search.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "mentions TC-SEARCH-10",
+        "section": "Search — Test Cases > Open items",
+        "text": "Search — Test Cases > Open items\n\nNone. Q-23 (what a search with no results shows) was answered on 2026-12-20: the result is empty, no item cards are shown. TC-SEARCH-09 and TC-SEARCH-10 assert that.\n\n---"
+      },
+      {
+        "number": 7,
+        "source": "docs/test-cases/search.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.104",
+        "section": "Search — Test Cases > Traceability",
+        "text": "Search — Test Cases > Traceability\n\nEvery requirement of the feature has at least one case. FR-04b has two Negative cases (TC-SEARCH-09, TC-SEARCH-10). FR-04a has no Negative case: the user can only pick one of the tabs shown, so there is no invalid input to enter. Its edge case is covered by the Boundary case TC-SEARCH-03. The API side of search (REQ-API-03: S-API-07, S-API-08) belongs to the API feature file."
+      },
+      {
+        "number": 8,
+        "source": "docs/bugs/BUG-SEARCH-matches-custom-data-keys.md",
+        "id": "Search: a keyword that matches only a dynamic field's key / label (not its value) still returns the item",
+        "type": "bug",
+        "retrieved_by": "vector distance 0.131",
+        "section": "BUG-SEARCH: Keyword search matches dynamic field keys, not only their values > Expected result",
+        "text": "BUG-SEARCH: Keyword search matches dynamic field keys, not only their values > Expected result\n\n1. The card \"Key Holder Item\" is not shown. The keyword occurs only in the field key / label, and keyword search matches title, notes and `custom_data` **values**, not keys (FR-04b, decided in Q-09).\n2. The card grid is empty (Q-23)."
+      },
+      {
+        "number": 9,
+        "source": "docs/test-cases/review-report.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.134",
+        "section": "Test Case Review Reports > Test Case Review Report — Category Seeding > Cases reviewed (after follow-up)",
+        "text": "Test Case Review Reports > Test Case Review Report — Category Seeding > Cases reviewed (after follow-up)\n\n8 cases reviewed.  \nTC-SEED-02, TC-SEED-03, TC-SEED-05, TC-SEED-06 — no issues.  \nTC-SEED-01, TC-SEED-04, TC-SEED-07 — issues fixed; clean.  \nTC-SEED-08 — new Negative case, reviewed: format complete, endpoint and names from the PRD and context; clean.\n\n---"
+      },
+      {
+        "number": 10,
+        "source": "docs/test-cases/review-report.md",
+        "id": "TC-SEED-01",
+        "type": "test_case",
+        "retrieved_by": "vector distance 0.136",
+        "section": "Test Case Review Reports > Test Case Review Report — Category Seeding > Verdict",
+        "text": "Test Case Review Reports > Test Case Review Report — Category Seeding > Verdict\n\nReady to automate: all 8 cases. TC-SEED-01, -07 and -08 need backend control (fresh database, restart, direct database access for -08).\n\n---"
+      },
+      {
+        "number": 11,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.142",
+        "section": "Test Strategy Matrix — Smart Pocket > Items confirmed by screen context",
+        "text": "Test Strategy Matrix — Smart Pocket > Items confirmed by screen context\n\nThe following [TO CONFIRM] requirements in `requirements.md` can now be resolved:"
+      },
+      {
+        "number": 12,
+        "source": "docs/bugs/BUG-SEARCH-matches-custom-data-keys.md",
+        "id": "Search: a keyword that matches only a dynamic field's key / label (not its value) still returns the item",
+        "type": "bug",
+        "retrieved_by": "keyword match 2/3 terms",
+        "section": "BUG-SEARCH: Keyword search matches dynamic field keys, not only their values",
+        "text": "BUG-SEARCH: Keyword search matches dynamic field keys, not only their values\n\n**Status:** Filed in Jira\n**Jira:** [SP-2](https://yusbalea.atlassian.net/browse/SP-2)\n**Related:** TC-SEARCH-10, requirement FR-04b (also REQ-API-03), clarification Q-09 (`docs/specs/clarifications.md`)"
+      },
+      {
+        "number": 13,
+        "source": "docs/bugs/BUG-SEARCH-matches-custom-data-keys.md",
+        "id": "Search: a keyword that matches only a dynamic field's key / label (not its value) still returns the item",
+        "type": "bug",
+        "retrieved_by": "keyword match 2/3 terms",
+        "section": "BUG-SEARCH: Keyword search matches dynamic field keys, not only their values > Evidence",
+        "text": "BUG-SEARCH: Keyword search matches dynamic field keys, not only their values > Evidence\n\n- **Failing test:** `tests/test_search.py::TestSearch::test_tc_search_10_keyword_matching_only_a_field_name_returns_empty_result` (TC-SEARCH-10). It fails on purpose with a \"DEFECT (FR-04b)\" message (no xfail).\n- **Screenshots / trace:** none attached (to add if needed)."
+      }
+    ],
+    "retrieval_error": "",
+    "skill_run": {
+      "error": "",
+      "model": "claude-opus-5-5",
+      "turns": 4,
+      "queries_run": 2,
+      "permission_denials": 1,
+      "cost_usd": 0.2506,
+      "chunks_from": "skill run"
+    },
+    "answer": "TC-SEARCH-10 is linked to the bug **\"Search: a keyword that matches only a dynamic field's key / label (not its value) still returns the item\"**. Its Jira key is **SP-2** and it is drafted in `docs/bugs/BUG-SEARCH-matches-custom-data-keys.md` [1][2]. The bug is marked \"Filed in Jira\" and lists TC-SEARCH-10 as related, along with requirement FR-04b, REQ-API-03 and clarification Q-09 [2].\n\n- **Expected:** a search for the keyword that appears only in the field key / label (\"fieldkey<token>\") shows no card. Search should match title, notes and `custom_data` **values**, not keys (FR-04b, decided in Q-09). The card grid should be empty (Q-23) [1][3].\n- **Actual:** the card \"Key Holder Item\" is still shown. `GET /api/items?search` matches the whole `custom_data` JSON text, keys included [1].\n- **Test status:** the test is **blocked** by this product bug. `tests/test_search.py::TestSearch::test_tc_search_10_keyword_matching_only_a_field_name_returns_empty_result` is meant to fail with a \"DEFECT (FR-04b)\" message and is not marked xfail [1][4].\n\n**Sources**\n\n| # | Source file | ID |\n|---|---|---|\n| 1 | `docs/test-cases/automation-status.md` | TC-SEARCH-10 |\n| 2 | `docs/bugs/BUG-SEARCH-matches-custom-data-keys.md` | Search: a keyword that matches only a dynamic field's key / label (not its value) still returns the item (Jira SP-2) |\n| 3 | `docs/bugs/BUG-SEARCH-matches-custom-data-keys.md` | Search: a keyword that matches only a dynamic field's key / label (not its value) still returns the item (Jira SP-2) |\n| 4 | `docs/bugs/BUG-SEARCH-matches-custom-data-keys.md` | Search: a keyword that matches only a dynamic field's key / label (not its value) still returns the item (Jira SP-2) |",
+    "scores": {
+      "Faithfulness": 0.7778,
+      "Answer Relevancy": 0.5556
+    },
+    "reasons": {
+      "Faithfulness": "The score is 0.78 because there are no contradictions provided, suggesting that the actual output aligns well with the retrieval context.",
+      "Answer Relevancy": "The score is 0.56 because the response does not contain any irrelevant information but lacks specific details about which bug is linked to TC-SEARCH-10."
+    },
+    "errors": [],
+    "abstained": false,
+    "abstention_correct": true,
+    "verdicts": {
+      "Faithfulness": [
+        {
+          "item": "TC-SEARCH-10 is linked to the bug 'Search: a keyword that matches only a dynamic field's key / label (not its value) still returns the item'.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The Jira key for this bug is SP-2.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The related test case documentation can be found in `docs/bugs/BUG-SEARCH-matches-custom-data-keys.md`.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "TC-SEARCH-10 is marked as 'Filed in Jira' and is listed as a related ticket.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Requirement FR-04b, REQ-API-03, and clarification Q-09 are also linked to this bug.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The expected behavior for the search should match title, notes, and `custom_data` values, not keys (FR-04b, decided in Q-09).",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "According to the actual results, searching with a keyword that only matches the field key / label still returns the card 'Key Holder Item'.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "The API endpoint `GET /api/items?search` matches the whole `custom_data` JSON text including keys.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "The test case `tests/test_search.py::TestSearch::test_tc_search_10_keyword_matching_only_a_field_name_returns_empty_result` is blocked by this product bug and is meant to fail with a 'DEFECT (FR-04b)' message.",
+          "verdict": "yes",
+          "reason": ""
+        }
+      ],
+      "Answer Relevancy": [
+        {
+          "item": "TC-SEARCH-10 is linked to the bug 'Search: a keyword that matches only a dynamic field's key / label (not its value) still returns the item'.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The Jira key for this bug is SP-2.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The bug description can be found in docs/bugs/BUG-SEARCH-matches-custom-data-keys.md.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The bug is marked 'Filed in Jira' and lists TC-SEARCH-10 as related, along with requirement FR-04b, REQ-API-03 and clarification Q-09.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Expected: a search for the keyword that appears only in the field key / label ('fieldkey<token>') shows no card. Search should match title, notes and custom_data values, not keys (FR-04b, decided in Q-09). The card grid should be empty (Q-23).",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "Actual: the card 'Key Holder Item' is still shown.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "GET /api/items?search matches the whole custom_data JSON text, keys included.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "The test is blocked by this product bug.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "tests/test_search.py::TestSearch::test_tc_search_10_keyword_matching_only_a_field_name_returns_empty_result is meant to fail with a 'DEFECT (FR-04b)' message and is not marked xfail.",
+          "verdict": "no",
+          "reason": ""
+        }
+      ]
+    },
+    "unjudged": {
+      "Faithfulness": [],
+      "Answer Relevancy": []
+    },
+    "judge_model": "qwen2.5:7b"
+  },
+  {
+    "id": "RAG-03",
+    "question": "When is the expiration badge shown on an item, and what text does it show?",
+    "in_project": true,
+    "expected_answer": "Only fields of type date count; the nearest upcoming date drives the badge, counted in days on the user's local date. It shows for 0-30 days inclusive with the text \"Expires in N days\", \"Expires in 1 day\" or \"Expires today\"; no badge at 31 days or more. A date that has passed since it was saved shows \"Expired\" (FR-06, Q-02).",
+    "retrieved_chunks": [
+      {
+        "number": 1,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-02",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.093",
+        "section": "Smart Pocket - Clarification Questions > Q-02 - Expiration alert rules and badge text",
+        "text": "Smart Pocket - Clarification Questions > Q-02 - Expiration alert rules and badge text\n\n- **Requirements:** FR-06\n- **Type:** Ambiguity\n- **Importance:** Blocking\n- **Question:** (a) Which date fields trigger the alert: any field of type `date`, or only a field like `expiration_date`? (b) Is the range inclusive: 0 days (today) and exactly 30 days show the badge, 31 does not? (c) What is shown for dates already in the past (an \"Expired\" badge, or nothing)? (d) If an item has several date fields, which one drives the badge? (e) Is the day count based on local date or UTC (records use `utcnow`)? (f) What is the exact badge text, including singular and today (\"Expires in 1 day\", \"Expires today\")? The Goals example \"Gift card expiring in 7 days\" differs from the FR-06 example \"Expires in 5 days\".\n- **Why it matters for testing:** Boundary tests (0, 1, 30, 31 days, past date) and every expected badge text depend on these answers.\n- **Suggested default:** Only fields with `type: \"date\"` count; the nearest upcoming date drives the badge; shown for 0-30 days inclusive based on the local date; text \"Expires in N days\", \"Expires in 1 day\", \"Expires today\"; past dates show \"Expired\".\n- **Answer:** The day count uses the user's local date (the time zone of the user's machine). Past dates cannot be entered in date fields (the form and the API reject them). (User answer.) The parts not answered take the suggested default: only fields with `type: \"date\"` count; the nearest upcoming date drives the badge; the badge shows for 0-30 days inclusive; text \"Expires in N days\", \"Expires in 1 day\", \"Expires today\"; a date that has passed since it was saved shows \"Expired\".\n- **Status:** resolved"
+      },
+      {
+        "number": 2,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-10",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.095",
+        "section": "Smart Pocket - Clarification Questions > Q-10 - Card grid content, thumbnails and order",
+        "text": "Smart Pocket - Clarification Questions > Q-10 - Card grid content, thumbnails and order\n\n- **Requirements:** FR-03\n- **Type:** Ambiguity\n- **Importance:** Important\n- **Question:** How many \"top metadata fields\" does a card show, and in which order? What thumbnail does a PDF item and a text-only item show? What is the default sort order of the grid? What is shown when there are no items?\n- **Why it matters for testing:** Exact card contents and order are the expected results of every dashboard test.\n- **Suggested default:** First 2 dynamic fields with values, in schema order; images show the image, PDFs a PDF icon, text items the category icon; newest first (`created_at` descending); an empty-state message when there are no items.\n- **Answer:** Accepted the suggested default: First 2 dynamic fields with values, in schema order; images show the image, PDFs a PDF icon, text items the category icon; newest first (`created_at` descending); an empty-state message when there are no items.\n- **Status:** resolved"
+      },
+      {
+        "number": 3,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-23",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.101",
+        "section": "Smart Pocket - Clarification Questions > Q-23 - Search: empty-state text when no item matches the keyword",
+        "text": "Smart Pocket - Clarification Questions > Q-23 - Search: empty-state text when no item matches the keyword\n\n- **Requirements:** FR-04b\n- **Type:** Gap\n- **Importance:** Important\n- **Question:** What exact text does the dashboard show when a keyword typed in the \"Search items\" field matches no item? Is it the category empty state (\"Nothing here yet\" / \"Items you save in this category will show up here.\"), or a separate no-results message? Q-09 decided that an empty-state message is shown but not its text, and no screen context shows a search with no results.\n- **Why it matters for testing:** The expected results of TC-SEARCH-09 and TC-SEARCH-10 cannot be completed without this text.\n- **Suggested default:** None. The text must come from the product team or from a screen capture of a search with no results.\n- **Answer:** The result is empty (answered by the user, 2026-12-20): no item cards are shown. No specific no-results message text is required, so tests assert the empty grid only. This narrows the \"empty-state message\" in Q-09.\n- **Status:** resolved"
+      },
+      {
+        "number": 4,
+        "source": "docs/test-cases/search.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.102",
+        "section": "Search — Test Cases > Shared preconditions",
+        "text": "Search — Test Cases > Shared preconditions\n\n- The Smart Pocket frontend and backend are running locally; the app is opened at its configured base URL and the \"All items\" dashboard is visible.\n- The \"Search items\" field in the header is empty.\n- The categories returned by `GET /api/categories` include the seeded categories Gift Cards and Recipes.\n- The items a case lists under **Preconditions** are created before the case starts with `POST /api/items` (category, title, notes, custom_data), and the dashboard is then reloaded. Every item carries `<run token>`, so data from other tests or earlier runs cannot match the search terms."
+      },
+      {
+        "number": 5,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-09",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.103",
+        "section": "Smart Pocket - Clarification Questions > Q-09 - Search and filter behavior",
+        "text": "Smart Pocket - Clarification Questions > Q-09 - Search and filter behavior\n\n- **Requirements:** FR-04a, FR-04b, REQ-API-03\n- **Type:** Ambiguity\n- **Importance:** Important\n- **Question:** Is keyword search case-insensitive and a partial (substring) match? In `custom_data`, does it match values only or also keys/labels? Is there an \"All\" tab, and is it the default? Do the category tab and keyword combine with AND? Does search run while typing or on Enter? What is shown when nothing matches?\n- **Why it matters for testing:** Expected result sets of search tests and the empty-result case.\n- **Suggested default:** Case-insensitive substring match on title, notes and custom_data values only; an \"All\" tab selected by default; tab and keyword combine with AND; search updates while typing; an empty-state message is shown when nothing matches.\n- **Answer:** Accepted the suggested default: Case-insensitive substring match on title, notes and custom_data values only; an \"All\" tab selected by default; tab and keyword combine with AND; search updates while typing; an empty-state message is shown when nothing matches.\n- **Status:** resolved"
+      },
+      {
+        "number": 6,
+        "source": "docs/bugs/BUG-ADDITEM-past-date-accepted.md",
+        "id": "Add item: a past Expiration Date (2020-01-01) is accepted and the Gift Cards item is saved, but past dates should be rejected",
+        "type": "bug",
+        "retrieved_by": "vector distance 0.104",
+        "section": "BUG-ADDITEM: Add item form and API accept a past Expiration Date (Gift Cards) and save the item > Analysis / scope",
+        "text": "BUG-ADDITEM: Add item form and API accept a past Expiration Date (Gift Cards) and save the item > Analysis / scope\n\n- **Front end:** the date input has no past-date validation (no `min`, no custom check before submit).\n- **API:** the UI save goes through the API and the API stored the past date, so the API does not reject past dates either. A direct POST /api/items with a past date was not tested on its own (to confirm separately).\n- **Other date fields:** only the Gift Cards Expiration Date was checked. Other categories' date fields probably behave the same way (to confirm).\n- **Reproducibility:** always. It happened in the automated run and earlier in a manual check with the same date."
+      },
+      {
+        "number": 7,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "keyword match 5/5 terms",
+        "section": "Test Strategy Matrix — Smart Pocket > Remaining open items",
+        "text": "Test Strategy Matrix — Smart Pocket > Remaining open items\n\nThe following UI text and behaviors are still unknown — no screen context captured them. Test cases that depend on them must mark expected results `[TO CONFIRM]`.\n\n| # | What is unknown | Requirement(s) | Clarification |\n|---|---|---|---|\n| OI-01 | UI error message when file is too large (> 15 MB) | REQ-NFR-03, FR-02a | Q-05 |\n| OI-02 | UI error message when file is empty (0 bytes) | REQ-NFR-03 | Q-05 |\n| OI-03 | UI error message when file format is unsupported | REQ-NFR-04, FR-02a | Q-05 |\n| OI-04 | ~~UI validation message when a Date field contains a past date~~ Resolved by Q-20: no exact text asserted; the field is flagged invalid | FR-02c | Q-02, Q-20 |\n| OI-05 | Exact badge text for upcoming expiration: \"Expires in N days\", \"Expires in 1 day\", \"Expires today\" | FR-06 | Q-02 |\n| OI-06 | ~~Empty-state text when keyword search returns no results~~ Resolved by Q-23: the result is empty, no message text required | FR-04b | Q-09, Q-23 |\n| OI-07 | Delete confirmation dialog text | FR-08b | Q-12 |\n| OI-08 | Error message shown when a file cannot be deleted | FR-08b, REQ-API-05 | Q-12 |\n| OI-09 | HTTP status code returned by DELETE /api/items/{id} when the file cannot be deleted | REQ-API-05 | Q-12 |\n| OI-10 | UI validation messages for category name (empty, duplicate, too long) | FR-05, REQ-DATA-01 | Q-07 |\n| OI-11 | UI validation message when a category's title field is empty on edit/add | FR-08a, REQ-DATA-03 | — |\n| OI-12 | ~~Icon and color assigned to each seeded category~~ Resolved by Q-13: gift/emerald, receipt/amber, chef-hat/rose, key-round/sky (S-SEED-09) | FR-01 | Q-13 |\n\n---"
+      },
+      {
+        "number": 8,
+        "source": "docs/specs/requirements.md",
+        "id": "FR-03",
+        "type": "requirement",
+        "retrieved_by": "keyword match 4/5 terms",
+        "section": "Smart Pocket - Testable Requirements > Requirements",
+        "text": "Smart Pocket - Testable Requirements > Requirements\n\n| ID | Area | Requirement | Type | Priority | Risk | SRS section | Status | Notes |\n|---|---|---|---|---|---|---|---|---|\n| FR-03 | Dashboard | Items are shown in a card grid, newest first (`created_at` descending). Each card shows a thumbnail (the image itself for images, a PDF icon for PDFs, the category icon for text-only items), the title, a category badge, and the first 2 dynamic fields that have values, in schema order. Values, including credentials, are shown in clear. An empty-state message is shown when there are no items. | Functional | P1 | | 5 (FR-03) | [TO CONFIRM] Q-10 | Decided in Q-10, Q-15 (plain-text credentials are an accepted risk). Empty-state text comes from screen context |"
+      },
+      {
+        "number": 9,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-20",
+        "type": "clarification",
+        "retrieved_by": "keyword match 4/5 terms",
+        "section": "Smart Pocket - Clarification Questions > Q-20 - Add-item form: validation message for a past date in a date field",
+        "text": "Smart Pocket - Clarification Questions > Q-20 - Add-item form: validation message for a past date in a date field\n\n- **Requirements:** FR-02c\n- **Type:** Gap\n- **Importance:** Important\n- **Question:** What is the exact text of the validation message shown near a date-type dynamic field (e.g., Expiration Date) in the add-item form when the user enters a past date and clicks \"Save item\"?\n- **Why it matters for testing:** TC-ADDITEM-10's expected result cannot be completed without this text.\n- **Suggested default:** None — the message text must come from the product team or a screen capture of the validation state.\n- **Answer:** Decided by Claude on the user's behalf, 2026-12-20 (the user asked Claude to decide the open questions): no exact message text is required or asserted. TC-ADDITEM-10 checks that the Expiration Date field is flagged invalid, the dialog stays open and no item is created. The text can't be captured anyway while BUG-ADDITEM-past-date-accepted is open.\n- **Status:** resolved"
+      },
+      {
+        "number": 10,
+        "source": "docs/specs/requirements.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "keyword match 4/5 terms",
+        "section": "Smart Pocket - Testable Requirements > Not extracted",
+        "text": "Smart Pocket - Testable Requirements > Not extracted\n\n| Statement | Section | Reason |\n|---|---|---|\n| Section 1 - Executive Summary & Problem Statement | 1 | Background, no testable behavior. |\n| Goals - \"Actionable Metadata: Visual expiration alerts ... and quick-copy action buttons\" | 2 | Covered by FR-06 and FR-07. Its badge text example (\"Gift card expiring in 7 days\") differs from FR-06; raised in Q-02. Location of copy buttons raised in Q-03. |\n| Non-Goals - Multi-user authentication, roles, cloud sync | 2 | Out of scope for v1.0. The absence of sign-in is covered by REQ-ARCH-01. |\n| Non-Goals - End-to-end banking-grade cryptographic hashing | 2 | Out of scope for v1.0. Its impact on stored credentials is raised in Q-15. |\n| Non-Goals - Native mobile apps | 2 | Out of scope; responsive web is REQ-UI-01. |\n| Section 3 - \"hubDiagram\" | 3 | Diagram is missing from the file (placeholder only); raised in Q-19. |\n| Component details - React (Vite), Tailwind CSS, Lucide Icons, FastAPI, Python 3.10+, Uvicorn, Pydantic, SQLAlchemy | 3 | Implementation choices, not black-box testable behavior. |\n| Column types and `id` PK auto-increment of `categories` / `items` | 4.1, 4.2 | Storage implementation detail; observable limits are extracted as REQ-DATA rows. |\n| Section 8 - Development Implementation Roadmap (Phases 1-4) | 8 | Roadmap / planning items, not requirements. |"
+      }
+    ],
+    "retrieval_error": "",
+    "skill_run": {
+      "error": "",
+      "model": "claude-opus-5-5",
+      "turns": 4,
+      "queries_run": 2,
+      "permission_denials": 1,
+      "cost_usd": 0.2529,
+      "chunks_from": "skill run"
+    },
+    "answer": "The badge appears when an item's nearest upcoming date is between 0 and 30 days away, counting both ends. Its text is \"Expires in N days\", \"Expires in 1 day\" or \"Expires today\" [1].\n\n**When it's shown** (clarification Q-02, resolved [1]):\n- Only fields of type `date` count. If an item has several, the nearest upcoming date drives the badge [1].\n- The badge shows for 0–30 days ahead, counting both ends: today and exactly 30 days show it, 31 days doesn't [1].\n- Days are counted using the user's local date, meaning the time zone of their machine. The user answered this part directly [1].\n- Past dates can't be entered in date fields; the form and the API reject them. A date that has passed since it was saved shows \"Expired\" [1].\n\n**What text it shows** [1]:\n- \"Expires in N days\"\n- \"Expires in 1 day\"\n- \"Expires today\"\n- \"Expired\" for a saved date that has since passed\n\n**Caveats from the chunks:**\n- The user only answered the local-date and no-past-dates parts. Everything else, including the badge text, comes from the accepted suggested default and not from a product decision [1].\n- The strategy matrix still lists the badge text as open item OI-05, because no screen capture confirms it. Test cases that depend on it must mark expected results `[TO CONFIRM]` [2].\n- The SRS Goals section gives a different example, \"Gift card expiring in 7 days\", while FR-06 gives \"Expires in 5 days\". This mismatch was raised in Q-02 [1][3]. The FR-06 requirement row itself wasn't among the retrieved chunks.\n\n**Sources**\n\n| # | Source file | ID |\n|---|---|---|\n| 1 | `docs/specs/clarifications.md` | Q-02 |\n| 2 | `docs/test-cases/strategy-matrix.md` | (no ID) section: Test Strategy Matrix — Smart Pocket > Remaining open items |\n| 3 | `docs/specs/requirements.md` | (no ID) section: Smart Pocket - Testable Requirements > Not extracted |",
+    "scores": {
+      "Faithfulness": 0.5,
+      "Answer Relevancy": 0.7
+    },
+    "reasons": {
+      "Faithfulness": "The score is 0.50 because the actual output contradicts specific details about the badge's duration and text, such as it showing for exactly 31 days and using unspecified variations of 'Expires in N days'.",
+      "Answer Relevancy": "The score is 0.70 because one irrelevant statement was identified that did not address when or under what conditions the expiration badge is shown on an item, which detracts from a perfect score."
+    },
+    "errors": [],
+    "abstained": false,
+    "abstention_correct": true,
+    "verdicts": {
+      "Faithfulness": [
+        {
+          "item": "The badge appears when an item's nearest upcoming date is between 0 and 30 days away, counting both ends.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Fields of type `date` determine the badge display; if an item has several dates, the nearest upcoming one drives the badge.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The badge shows for 0–30 days ahead, including today and exactly 30 days but not 31 days.",
+          "verdict": "no",
+          "reason": "The retrieval context states that the badge shows for 0-30 days inclusive based on the local date, which contradicts the claim stating it does not show for exactly 31 days."
+        },
+        {
+          "item": "Days are counted using the user's local date, meaning the time zone of their machine.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Past dates cannot be entered in date fields; the form and API reject them. A date that has passed since it was saved shows 'Expired'.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The badge text can show 'Expires in N days', 'Expires in 1 day', or 'Expires today'.",
+          "verdict": "no",
+          "reason": "The retrieval context specifies that the exact badge text is 'Expires in N days', 'Expires in 1 day', and 'Expires today'. Other variations are not mentioned."
+        },
+        {
+          "item": "The strategy matrix still lists the badge text as an open item OI-05 because no screen capture confirms it.",
+          "verdict": "no",
+          "reason": "The retrieval context indicates that the exact badge text for upcoming expiration is 'Expires in N days', 'Expires in 1 day', and 'Expires today'. This directly contradicts the claim as it provides a specific text, not leaving it open to confirmation."
+        },
+        {
+          "item": "Test cases that depend on the badge text must mark expected results [TO CONFIRM].",
+          "verdict": "no",
+          "reason": "The context does not directly contradict this claim; however, it suggests that some aspects of the badge text are still unknown and require confirmation. The exact text for 'Expires in N days', 'Expires today' is part of OI-05 which has been resolved with a default suggestion but may need further clarification."
+        }
+      ],
+      "Answer Relevancy": [
+        {
+          "item": "The badge appears when an item's nearest upcoming date is between 0 and 30 days away, counting both ends.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Its text is 'Expires in N days', 'Expires in 1 day' or 'Expires today'.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Only fields of type `date` count. If an item has several, the nearest upcoming date drives the badge.",
+          "verdict": "no",
+          "reason": "The statement is irrelevant as it does not address when or under what conditions the expiration badge is shown on an item."
+        },
+        {
+          "item": "The badge shows for 0–30 days ahead, counting both ends: today and exactly 30 days show it, 31 days doesn't.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Days are counted using the user's local date, meaning the time zone of their machine.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "Past dates can't be entered in date fields; the form and the API reject them. A date that has passed since it was saved shows 'Expired'.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "'Expires in N days' is a possible text for the badge.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "'Expires in 1 day' is a possible text for the badge.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "'Expires today' is a possible text for the badge.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "'Expired' is a possible text for the badge if a date has passed since it was saved.",
+          "verdict": "yes",
+          "reason": ""
+        }
+      ]
+    },
+    "unjudged": {
+      "Faithfulness": [],
+      "Answer Relevancy": []
+    },
+    "judge_model": "qwen2.5:7b"
+  },
+  {
+    "id": "RAG-04",
+    "question": "Which default categories are seeded when the application starts?",
+    "in_project": true,
+    "expected_answer": "Four categories: Gift Cards, Invoices and Warranties, Recipes, and Credentials and Notes. Attachments is not a seeded category, and seeding only creates categories that do not exist yet, so a restart creates no duplicates (FR-01, Q-21).",
+    "retrieved_chunks": [
+      {
+        "number": 1,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-03",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.099",
+        "section": "Smart Pocket - Clarification Questions > Q-03 - Which fields get a \"Copy\" button, and where",
+        "text": "Smart Pocket - Clarification Questions > Q-03 - Which fields get a \"Copy\" button, and where\n\n- **Requirements:** FR-07\n- **Type:** Ambiguity\n- **Importance:** Blocking\n- **Question:** How does the app decide that a field is a \"code/voucher field\" - by key (`code`), by label, by type `text`, or by a flag in the field definition (there is no such flag in the schema)? Is the button only in the detail view (FR-07) or also on the cards (Goals: \"quick-copy action buttons\")? What feedback confirms the copy (e.g., a \"Copied\" toast)?\n- **Why it matters for testing:** Positive and negative cases (fields that must / must not have the button) and the expected feedback cannot be defined.\n- **Suggested default:** Every `text`-type dynamic field with a non-empty value has a \"Copy\" button in the detail view only; clicking it copies the exact value and shows a short \"Copied\" confirmation.\n- **Answer:** Every dynamic field with a value has its own \"Copy\" button in the detail view. Clicking it copies the exact value, and the button text changes to \"Copied\" for about 1 second, then back to \"Copy\". (User answer; the location, detail view only, takes the suggested default.)\n- **Status:** resolved"
+      },
+      {
+        "number": 2,
+        "source": "docs/test-cases/search.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.099",
+        "section": "Search — Test Cases > Shared preconditions",
+        "text": "Search — Test Cases > Shared preconditions\n\n- The Smart Pocket frontend and backend are running locally; the app is opened at its configured base URL and the \"All items\" dashboard is visible.\n- The \"Search items\" field in the header is empty.\n- The categories returned by `GET /api/categories` include the seeded categories Gift Cards and Recipes.\n- The items a case lists under **Preconditions** are created before the case starts with `POST /api/items` (category, title, notes, custom_data), and the dashboard is then reloaded. Every item carries `<run token>`, so data from other tests or earlier runs cannot match the search terms."
+      },
+      {
+        "number": 3,
+        "source": "docs/bugs/BUG-SEARCH-matches-custom-data-keys.md",
+        "id": "Search: a keyword that matches only a dynamic field's key / label (not its value) still returns the item",
+        "type": "bug",
+        "retrieved_by": "vector distance 0.101",
+        "section": "BUG-SEARCH: Keyword search matches dynamic field keys, not only their values > Severity suggestion",
+        "text": "BUG-SEARCH: Keyword search matches dynamic field keys, not only their values > Severity suggestion\n\n**Minor / Medium:** search returns extra results; nothing is lost or corrupted. The matching rule decided for search (Q-09) is not met, and common words that match field keys make search noisy."
+      },
+      {
+        "number": 4,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-10",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.101",
+        "section": "Smart Pocket - Clarification Questions > Q-10 - Card grid content, thumbnails and order",
+        "text": "Smart Pocket - Clarification Questions > Q-10 - Card grid content, thumbnails and order\n\n- **Requirements:** FR-03\n- **Type:** Ambiguity\n- **Importance:** Important\n- **Question:** How many \"top metadata fields\" does a card show, and in which order? What thumbnail does a PDF item and a text-only item show? What is the default sort order of the grid? What is shown when there are no items?\n- **Why it matters for testing:** Exact card contents and order are the expected results of every dashboard test.\n- **Suggested default:** First 2 dynamic fields with values, in schema order; images show the image, PDFs a PDF icon, text items the category icon; newest first (`created_at` descending); an empty-state message when there are no items.\n- **Answer:** Accepted the suggested default: First 2 dynamic fields with values, in schema order; images show the image, PDFs a PDF icon, text items the category icon; newest first (`created_at` descending); an empty-state message when there are no items.\n- **Status:** resolved"
+      },
+      {
+        "number": 5,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-09",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.101",
+        "section": "Smart Pocket - Clarification Questions > Q-09 - Search and filter behavior",
+        "text": "Smart Pocket - Clarification Questions > Q-09 - Search and filter behavior\n\n- **Requirements:** FR-04a, FR-04b, REQ-API-03\n- **Type:** Ambiguity\n- **Importance:** Important\n- **Question:** Is keyword search case-insensitive and a partial (substring) match? In `custom_data`, does it match values only or also keys/labels? Is there an \"All\" tab, and is it the default? Do the category tab and keyword combine with AND? Does search run while typing or on Enter? What is shown when nothing matches?\n- **Why it matters for testing:** Expected result sets of search tests and the empty-result case.\n- **Suggested default:** Case-insensitive substring match on title, notes and custom_data values only; an \"All\" tab selected by default; tab and keyword combine with AND; search updates while typing; an empty-state message is shown when nothing matches.\n- **Answer:** Accepted the suggested default: Case-insensitive substring match on title, notes and custom_data values only; an \"All\" tab selected by default; tab and keyword combine with AND; search updates while typing; an empty-state message is shown when nothing matches.\n- **Status:** resolved"
+      },
+      {
+        "number": 6,
+        "source": "docs/test-cases/review-report.md",
+        "id": "Q-20",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.102",
+        "section": "Test Case Review Reports > Test Case Review Report — Add Item > Verdict",
+        "text": "Test Case Review Reports > Test Case Review Report — Add Item > Verdict\n\n**Pass with one open item.** All 13 scenarios are covered, all UI text is sourced from context files, all steps are user actions, and the one `[TO CONFIRM]` (Q-20, past-date validation message) has a question in `clarifications.md`. The one remaining low finding (category icon assertion on text-only cards) needs a decision on automation strategy before the cases are automated.\n\n---"
+      },
+      {
+        "number": 7,
+        "source": "context/PRDSmartPocket.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "keyword match 4/5 terms",
+        "section": "4. Data Models & Database Schema",
+        "text": "4. Data Models & Database Schema\n\n4.1 categories Table\n\nStores pre-seeded and user-created categories along with their expected metadata schema.\n\nColumn\n\nType\n\nConstraints\n\nDescription\n\nid\n\nInteger\n\nPK, Auto-increment\n\nUnique identifier\n\nname\n\nString(100)\n\nUnique, Not Null\n\nCategory display name\n\nicon\n\nString(50)\n\nNot Null\n\nLucide icon identifier (e.g., gift, receipt)\n\ncolor\n\nString(20)\n\nNot Null\n\nBadge color token (e.g., emerald, amber, sky)\n\ndynamic_fields\n\nJSON\n\nNot Null\n\nArray of field definition objects\n\ncreated_at\n\nDateTime\n\nDefault: utcnow\n\nTimestamp\n\nExample dynamic_fields JSON structure:\n\ncodeJSON\n\n[\n  {\"key\": \"expiration_date\", \"label\": \"Expiration Date\", \"type\": \"date\"},\n  {\"key\": \"code\", \"label\": \"Voucher Code\", \"type\": \"text\"},\n  {\"key\": \"amount\", \"label\": \"Amount (ILS)\", \"type\": \"number\"}\n]\n\n4.2 items Table\n\nStores individual vault records, referencing categories and storing dynamic data as JSON.\n\nColumn\n\nType\n\nConstraints\n\nDescription\n\nid\n\nInteger\n\nPK, Auto-increment\n\nUnique identifier\n\ncategory_id\n\nInteger\n\nFK (categories.id), Not Null\n\nLinked category\n\ntitle\n\nString(255)\n\nNot Null\n\nItem title (e.g., \"Zara Gift Card\")\n\nnotes\n\nText\n\nNullable\n\nGeneral notes or recipe body\n\nfile_path\n\nString(500)\n\nNullable\n\nPath to file in /uploads\n\nfile_type\n\nString(100)\n\nNullable\n\nMIME type (e.g., image/png, application/pdf)\n\ncustom_data\n\nJSON\n\nDefault: {}\n\nKey-value pairs matching category schema\n\ncreated_at\n\nDateTime\n\nDefault: utcnow\n\nTimestamp\n\nupdated_at\n\nDateTime\n\nDefault: utcnow\n\nUpdated timestamp"
+      },
+      {
+        "number": 8,
+        "source": "context/PRDSmartPocket.md",
+        "id": "FR-01",
+        "type": "requirement",
+        "retrieved_by": "keyword match 3/5 terms",
+        "section": "5. Functional Requirements (User Stories) > FR-01",
+        "text": "5. Functional Requirements (User Stories) > FR-01\n\nP0\n\nView pre-seeded default categories\n\nSystem initializes with: Gift Cards, Invoices & Warranties, Recipes, Credentials & Notes."
+      },
+      {
+        "number": 9,
+        "source": "docs/test-cases/categorySeeding.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "keyword match 3/5 terms",
+        "section": "Category Seeding — Test Cases > Test data definitions",
+        "text": "Category Seeding — Test Cases > Test data definitions\n\n| Placeholder | Concrete value |\n|---|---|\n| `<fresh database>` | No SQLite database file exists when the backend starts, so the backend creates the database and runs seeding for the first time |\n| `<seeded categories>` | Gift Cards, Invoices & Warranties, Recipes, Credentials & Notes |\n| `<seeded appearance>` | Icon and color per seeded category (Q-13): Gift Cards — `gift`, `emerald`; Invoices & Warranties — `receipt`, `amber`; Recipes — `chef-hat`, `rose`; Credentials & Notes — `key-round`, `sky`. Data file: `data/seeded_categories.json` (`seeded_appearance`) |\n\nNo credentials are needed: the app has no sign-in (REQ-ARCH-01).\n\n---"
+      },
+      {
+        "number": 10,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-22",
+        "type": "clarification",
+        "retrieved_by": "keyword match 3/5 terms",
+        "section": "Smart Pocket - Clarification Questions > Q-22 - Field types of the seeded Recipes category",
+        "text": "Smart Pocket - Clarification Questions > Q-22 - Field types of the seeded Recipes category\n\n- **Requirements:** FR-01\n- **Type:** Gap\n- **Importance:** Important\n- **Question:** What are the types of the seeded \"Recipes\" fields: Cuisine, Prep Time (min) and Servings? The PRD gives a schema only for Gift Cards, and the only recipe in the screen context (`מתכון_לכדורי_שוקולד.yaml`) has all three fields empty, so neither a Copy button nor a formatted value shows the type.\n- **Why it matters for testing:** TC-SEED-04 checks the types returned by `GET /api/categories`; number fields also matter for FR-02c and date fields for FR-06.\n- **Suggested default:** Cuisine = text, Prep Time (min) = number, Servings = number (as planned in the strategy matrix, S-SEED-04).\n- **Answer:** Go by the original plan (answered by the user, 2026-12-17; this replaces an earlier \"strings\" answer given the same day): Cuisine = text, Prep Time (min) = number, Servings = number, as in strategy-matrix scenario S-SEED-04.\n- **Status:** resolved"
+      }
+    ],
+    "retrieval_error": "",
+    "skill_run": {
+      "error": "",
+      "model": "claude-opus-5-5",
+      "turns": 4,
+      "queries_run": 2,
+      "permission_denials": 1,
+      "cost_usd": 0.2423,
+      "chunks_from": "skill run"
+    },
+    "answer": "When the application starts for the first time, it seeds four default categories:\n\n1. **Gift Cards**\n2. **Invoices & Warranties**\n3. **Recipes**\n4. **Credentials & Notes**\n\nThis is requirement FR-01 (priority P0) [2], and the Category Seeding test cases list the same four [3]. The `categories` table holds these pre-seeded categories next to the ones users create. Each category has a name, an icon, a color and a `dynamic_fields` schema [1].\n\n**When seeding runs:** the test cases say it runs the first time the backend starts with no SQLite database file. The backend then creates the database and seeds it [3].\n\n**Icon and color of each seeded category** (decided in Q-13) [3]:\n\n| Category | Icon | Color |\n|---|---|---|\n| Gift Cards | `gift` | `emerald` |\n| Invoices & Warranties | `receipt` | `amber` |\n| Recipes | `chef-hat` | `rose` |\n| Credentials & Notes | `key-round` | `sky` |\n\nThe data file for these values is `data/seeded_categories.json` (`seeded_appearance`) [3].\n\n**Fields of the seeded categories:**\n- **Gift Cards:** the PRD's example schema has Expiration Date (date), Voucher Code (text) and Amount (ILS) (number) [1].\n- **Recipes:** Cuisine is text, Prep Time (min) is a number and Servings is a number. This was decided in Q-22 on 2026-12-17 and replaces an earlier answer from the same day that made all three fields strings [4].\n- **Invoices & Warranties** and **Credentials & Notes:** the retrieved chunks don't list their fields.\n\n| # | Source file | ID |\n|---|---|---|\n| 1 | `context/PRDSmartPocket.md` | (no ID) section: 4. Data Models & Database Schema |\n| 2 | `context/PRDSmartPocket.md` | FR-01 |\n| 3 | `docs/test-cases/categorySeeding.md` | (no ID) section: Category Seeding — Test Cases > Test data definitions |\n| 4 | `docs/specs/clarifications.md` | Q-22 |",
+    "scores": {
+      "Faithfulness": 1.0,
+      "Answer Relevancy": 0.5385
+    },
+    "reasons": {
+      "Faithfulness": "The score is 1.00 because there are no contradictions present.",
+      "Answer Relevancy": "The score is 0.54 because the response does not contain any irrelevant statements that could have lowered it further."
+    },
+    "errors": [],
+    "abstained": false,
+    "abstention_correct": true,
+    "verdicts": {
+      "Faithfulness": [
+        {
+          "item": "The application seeds four default categories when it starts for the first time.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "These four default categories are Gift Cards, Invoices & Warranties, Recipes, and Credentials & Notes.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Each category has a name, an icon, a color, and a `dynamic_fields` schema.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "When seeding runs, the backend creates the database and seeds it if there is no SQLite database file present upon startup.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The icons for the categories are as follows: Gift Cards (`gift`), Invoices & Warranties (`receipt`), Recipes (`chef-hat`), Credentials & Notes (`key-round`).",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The colors associated with the categories are emerald, amber, rose, and sky respectively.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Gift Cards have fields including Expiration Date (date), Voucher Code (text) and Amount (ILS) (number).",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Recipes include fields such as Cuisine (text), Prep Time (min) (number) and Servings (number).",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The data file for the seeded categories' appearance is `data/seeded_categories.json`.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The source files referencing this information are: context/PRDSmartPocket.md, docs/test-cases/categorySeeding.md, and docs/specs/clarifications.md.",
+          "verdict": "yes",
+          "reason": ""
+        }
+      ],
+      "Answer Relevancy": [
+        {
+          "item": "When the application starts for the first time, it seeds four default categories.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The seeded categories are Gift Cards, Invoices & Warranties, Recipes and Credentials & Notes.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "This is requirement FR-01 (priority P0).",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The Category Seeding test cases list the same four categories.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The `categories` table holds these pre-seeded categories next to the ones users create.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Each category has a name, an icon, a color and a `dynamic_fields` schema.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "When seeding runs: the test cases say it runs the first time the backend starts with no SQLite database file.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "The backend then creates the database and seeds it.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "The Icon and color of each seeded category are as follows: Gift Cards (icon: gift, color: emerald), Invoices & Warranties (icon: receipt, color: amber), Recipes (icon: chef-hat, color: rose) and Credentials & Notes (icon: key-round, color: sky).",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "The data file for these values is `data/seeded_categories.json` (`seeded_appearance`).",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Fields of the seeded categories are as follows: Gift Cards have Expiration Date (date), Voucher Code (text) and Amount (ILS) (number); Recipes have Cuisine (text), Prep Time (min) (number) and Servings (number).",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "Invoices & Warranties and Credentials & Notes fields are not listed in the retrieved chunks.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "The source files for this information include context/PRDSmartPocket.md, docs/test-cases/categorySeeding.md and docs/specs/clarifications.md.",
+          "verdict": "yes",
+          "reason": ""
+        }
+      ]
+    },
+    "unjudged": {
+      "Faithfulness": [],
+      "Answer Relevancy": []
+    },
+    "judge_model": "qwen2.5:7b"
+  },
+  {
+    "id": "RAG-05",
+    "question": "Why is TC-ADDITEM-10 blocked?",
+    "in_project": true,
+    "expected_answer": "Because of a product bug: a past Expiration Date (2020-01-01) is accepted and the Gift Cards item is saved, although past dates must be rejected (FR-02c / Q-02). The dialog closes instead of showing a validation message. Bug draft docs/bugs/BUG-ADDITEM-past-date-accepted.md, Jira SP-1.",
+    "retrieved_chunks": [
+      {
+        "number": 1,
+        "source": "docs/test-cases/addItem.md",
+        "id": "TC-ADDITEM-10",
+        "type": "test_case",
+        "retrieved_by": "ID match TC-ADDITEM-10",
+        "section": "Add Item — Test Cases > Test Cases > TC-ADDITEM-10 — Date field rejects a past date",
+        "text": "Add Item — Test Cases > Test Cases > TC-ADDITEM-10 — Date field rejects a past date\n\n- **Requirement:** FR-02c\n- **Scenario:** S-ADDITEM-10\n- **Priority:** P1\n- **Type:** Negative\n- **Automation:** Automate\n- **Test file:** `tests/test_add_item.py::TestAddItem::test_tc_additem_10_expiration_date_rejects_past_date`\n- **Preconditions:**\n  - Shared preconditions apply\n  - There is no item titled \"Past Date Test\": the test setup deletes any leftover item with this title (for example from an earlier failed run) with `DELETE /api/items/{id}`\n- **Test data:**\n  - Title: \"Past Date Test\"\n  - Category: Gift Cards\n  - Expiration Date: `<past date>`\n- **Steps:**\n  1. Click the \"Add item\" button in the header\n  2. In the \"Add item\" dialog, click the \"Gift Cards\" button in the Category fieldset\n  3. Fill in the Title field with \"Past Date Test\"\n  4. Fill in the Expiration Date field with `<past date>` (e.g., \"2020-01-01\")\n  5. Click the \"Save item\" button\n- **Expected result:**\n  1. The \"Add item\" dialog remains open\n  2. The Expiration Date field is flagged invalid (no exact message text is asserted, Q-20)\n  3. No card titled \"Past Date Test\" appears on the dashboard\n\n---"
+      },
+      {
+        "number": 2,
+        "source": "docs/test-cases/automation-status.md",
+        "id": "TC-ADDITEM-10",
+        "type": "test_case",
+        "retrieved_by": "ID match TC-ADDITEM-10",
+        "section": "Automation Status > Add Item",
+        "text": "Automation Status > Add Item\n\n| TC ID | Priority | Test file | Status | Notes |\n|---|---|---|---|---|\n| TC-ADDITEM-10 | P1 | `tests/test_add_item.py::TestAddItem::test_tc_additem_10_expiration_date_rejects_past_date` | blocked | Product bug. Expected: the dialog stays open, the Expiration Date field shows a validation message, no item is created (Q-02). Actual: the dialog closes and the item is saved with expiration_date 2020-01-01. The test fails on purpose (no xfail) with a \"DEFECT (FR-02c / Q-02)\" message that shows the saved custom_data. Q-20 decided 2026-12-20: no exact message text is asserted. Bug draft: \"Add item: a past Expiration Date (2020-01-01) is accepted and the Gift Cards item is saved, but past dates should be rejected\" (docs/bugs/BUG-ADDITEM-past-date-accepted.md). Jira: SP-1. |"
+      },
+      {
+        "number": 3,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-20",
+        "type": "clarification",
+        "retrieved_by": "mentions TC-ADDITEM-10",
+        "section": "Smart Pocket - Clarification Questions > Q-20 - Add-item form: validation message for a past date in a date field",
+        "text": "Smart Pocket - Clarification Questions > Q-20 - Add-item form: validation message for a past date in a date field\n\n- **Requirements:** FR-02c\n- **Type:** Gap\n- **Importance:** Important\n- **Question:** What is the exact text of the validation message shown near a date-type dynamic field (e.g., Expiration Date) in the add-item form when the user enters a past date and clicks \"Save item\"?\n- **Why it matters for testing:** TC-ADDITEM-10's expected result cannot be completed without this text.\n- **Suggested default:** None — the message text must come from the product team or a screen capture of the validation state.\n- **Answer:** Decided by Claude on the user's behalf, 2026-12-20 (the user asked Claude to decide the open questions): no exact message text is required or asserted. TC-ADDITEM-10 checks that the Expiration Date field is flagged invalid, the dialog stays open and no item is created. The text can't be captured anyway while BUG-ADDITEM-past-date-accepted is open.\n- **Status:** resolved"
+      },
+      {
+        "number": 4,
+        "source": "docs/test-cases/addItem.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "mentions TC-ADDITEM-10",
+        "section": "Add Item — Test Cases > Open items",
+        "text": "Add Item — Test Cases > Open items\n\n| # | Question | Test case(s) |\n|---|---|---|\n| Q-20 | Resolved 2026-12-20: no exact message text is asserted; TC-ADDITEM-10 checks that the field is flagged invalid, the dialog stays open and no item is created | TC-ADDITEM-10 |\n| — | **Coverage gap:** REQ-DATA-03 (title is required, P1) has no Negative UI case in this feature. The matrix places missing-title validation at the API level only (S-API-10, S-API-11). Consider adding a UI negative scenario for submitting the add-item form with an empty Title to the strategy matrix. | — |\n\n---"
+      },
+      {
+        "number": 5,
+        "source": "docs/test-cases/addItem.md",
+        "id": "FR-02c",
+        "type": "requirement",
+        "retrieved_by": "mentions TC-ADDITEM-10",
+        "section": "Add Item — Test Cases > Traceability",
+        "text": "Add Item — Test Cases > Traceability\n\n| Requirement | Priority | Scenario(s) | Test case(s) |\n|---|---|---|---|\n| FR-02c | P1 | S-ADDITEM-06, S-ADDITEM-07, S-ADDITEM-08, S-ADDITEM-09, S-ADDITEM-10, S-ADDITEM-11 | TC-ADDITEM-06, TC-ADDITEM-07, TC-ADDITEM-08, TC-ADDITEM-09, TC-ADDITEM-10, TC-ADDITEM-11 |"
+      },
+      {
+        "number": 6,
+        "source": "docs/test-cases/review-report.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "mentions TC-ADDITEM-10",
+        "section": "Test Case Review Reports > Test Case Review Report — All features (Add Item, Category Seeding, Search)",
+        "text": "Test Case Review Reports > Test Case Review Report — All features (Add Item, Category Seeding, Search)\n\n**Files reviewed:** `docs/test-cases/addItem.md`, `docs/test-cases/categorySeeding.md`, `docs/test-cases/search.md`  \n**Against:** `docs/test-cases/strategy-matrix.md` (ADDITEM, SEED, SEARCH rows), `docs/specs/requirements.md` (FR-01, FR-02a/b/c, REQ-ITEM-01, FR-04a/b), `docs/specs/clarifications.md`, context files in `context/web/`; PRD sections 5 and 6 read to settle the field-key and endpoint questions  \n**Round 1:** 2026-12-20 — 13 findings (2 high, 2 medium, 9 low); 9 fixed  \n**Round 2:** 2026-12-20 — full re-review: 0 new findings; 4 open (1 medium, 3 low), all need a user or product decision  \n**Follow-up:** 2026-12-20 — the user asked Claude to decide the open items: all 4 closed, TC-SEED-09 added, 5 Add Item tests updated. Run: 19 passed, 2 failed on the known product bugs (TC-ADDITEM-10, TC-SEED-08)\n\n---"
+      },
+      {
+        "number": 7,
+        "source": "docs/test-cases/search.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.177",
+        "section": "Search — Test Cases > Traceability",
+        "text": "Search — Test Cases > Traceability\n\nEvery requirement of the feature has at least one case. FR-04b has two Negative cases (TC-SEARCH-09, TC-SEARCH-10). FR-04a has no Negative case: the user can only pick one of the tabs shown, so there is no invalid input to enter. Its edge case is covered by the Boundary case TC-SEARCH-03. The API side of search (REQ-API-03: S-API-07, S-API-08) belongs to the API feature file."
+      },
+      {
+        "number": 8,
+        "source": "docs/test-cases/review-report.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.185",
+        "section": "Test Case Review Reports > Test Case Review Report — Category Seeding > Cases reviewed (after follow-up)",
+        "text": "Test Case Review Reports > Test Case Review Report — Category Seeding > Cases reviewed (after follow-up)\n\n8 cases reviewed.  \nTC-SEED-02, TC-SEED-03, TC-SEED-05, TC-SEED-06 — no issues.  \nTC-SEED-01, TC-SEED-04, TC-SEED-07 — issues fixed; clean.  \nTC-SEED-08 — new Negative case, reviewed: format complete, endpoint and names from the PRD and context; clean.\n\n---"
+      },
+      {
+        "number": 9,
+        "source": "docs/test-cases/review-report.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.188",
+        "section": "Test Case Review Reports > Test Case Review Report — Add Item > Cases reviewed and found clean (round 2)",
+        "text": "Test Case Review Reports > Test Case Review Report — Add Item > Cases reviewed and found clean (round 2)\n\nTC-ADDITEM-01, TC-ADDITEM-03, TC-ADDITEM-07, TC-ADDITEM-08, TC-ADDITEM-09, TC-ADDITEM-10, TC-ADDITEM-12, TC-ADDITEM-13 — no issues.  \nTC-ADDITEM-02, TC-ADDITEM-06, TC-ADDITEM-11 — issues fixed; clean in round 2.  \nTC-ADDITEM-04, TC-ADDITEM-05 — one low finding open.\n\n---"
+      },
+      {
+        "number": 10,
+        "source": "docs/test-cases/search.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.188",
+        "section": "Search — Test Cases > Open items",
+        "text": "Search — Test Cases > Open items\n\nNone. Q-23 (what a search with no results shows) was answered on 2026-12-20: the result is empty, no item cards are shown. TC-SEARCH-09 and TC-SEARCH-10 assert that.\n\n---"
+      },
+      {
+        "number": 11,
+        "source": "docs/test-cases/review-report.md",
+        "id": "TC-SEED-01",
+        "type": "test_case",
+        "retrieved_by": "vector distance 0.193",
+        "section": "Test Case Review Reports > Test Case Review Report — Category Seeding > Verdict",
+        "text": "Test Case Review Reports > Test Case Review Report — Category Seeding > Verdict\n\nReady to automate: all 8 cases. TC-SEED-01, -07 and -08 need backend control (fresh database, restart, direct database access for -08).\n\n---"
+      },
+      {
+        "number": 12,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "D-01",
+        "type": "discrepancy",
+        "retrieved_by": "vector distance 0.196",
+        "section": "Test Strategy Matrix — Smart Pocket > Discrepancies requiring attention",
+        "text": "Test Strategy Matrix — Smart Pocket > Discrepancies requiring attention\n\n| # | Description | Requirements affected |\n|---|---|---|\n| D-01 | FR-01 lists 4 seeded categories; screens show 5 (Attachments is an extra). **Resolved by Q-21:** the seed is the four PRD categories; Attachments is not seeded | FR-01 |"
+      },
+      {
+        "number": 13,
+        "source": "docs/test-cases/review-report.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "keyword match 2/2 terms",
+        "section": "Test Case Review Reports > Test Case Review Report — All features (Add Item, Category Seeding, Search) > Findings",
+        "text": "Test Case Review Reports > Test Case Review Report — All features (Add Item, Category Seeding, Search) > Findings\n\n| Case | Check | Finding | Severity | Suggested fix | Status |\n|---|---|---|---|---|---|\n| TC-ADDITEM-02, -03, -04, -05, -13 | Repeatability / stale data | The cases pick the \"Attachments\" category, and the shared preconditions list five seeded categories. Since Q-21 the seed is four categories and Attachments is not one of them, so on a freshly seeded database (as TC-SEED-01 now asserts) these five cases cannot run. They pass today only because the shared database still holds an old Attachments category | High | Use seeded categories: -02 Invoices & Warranties, -03 Recipes, -04 and -05 Credentials & Notes, -13 Recipes; shared preconditions list the four seeded categories | Fixed in round 1 (test code still uses Attachments, noted in `automation-status.md`) |\n| TC-SEARCH-10 | Tests the wrong thing | The field label \"Fieldkey QZWMRK\" is stored under the `custom_data` key \"fieldkey_qzwmrk\" (keys are snake_case of the label, FR-05). The keyword \"fieldkey qzwmrk\" (space) does not occur in that key, so the case would pass even if search wrongly matched keys | High | One-word label \"FieldkeyQZWMRK\", so the key is \"fieldkeyqzwmrk\" and the keyword \"fieldkeyqzwmrk\" matches both label and key | Fixed in round 1 |\n| TC-ADDITEM-10, TC-ADDITEM-12 | Repeatability | Precondition \"There is no item titled … on the dashboard\" did not say how that is ensured. TC-ADDITEM-10 is blocked by a product bug that saves the item, so every run leaves a \"Past Date Test\" item that breaks the next run | Medium | Setup deletes any leftover item with that title with `DELETE /api/items/{id}` (PRD section 6) | Fixed in round 1 |"
+      }
+    ],
+    "retrieval_error": "",
+    "skill_run": {
+      "error": "",
+      "model": "claude-opus-5-5",
+      "turns": 4,
+      "queries_run": 2,
+      "permission_denials": 1,
+      "cost_usd": 0.2517,
+      "chunks_from": "skill run"
+    },
+    "answer": "TC-ADDITEM-10 is blocked by a product bug. The app accepts a past Expiration Date when it should reject it [2].\n\n**Expected:** With Title \"Past Date Test\", category Gift Cards and an Expiration Date in the past (e.g. 2020-01-01), clicking \"Save item\" should keep the \"Add item\" dialog open. The Expiration Date field should be marked invalid, and no \"Past Date Test\" card should appear on the dashboard [1]. This is requirement FR-02c / Q-02 [2].\n\n**Actual:** The dialog closes and the item is saved with `expiration_date` 2020-01-01 [2].\n\n**How it's tracked:**\n- The test fails on purpose. It has no `xfail` marker, and its failure message starts with \"DEFECT (FR-02c / Q-02)\" and shows the saved `custom_data` [2].\n- There is a bug draft in `docs/bugs/BUG-ADDITEM-past-date-accepted.md`, logged in Jira as **SP-1** [2].\n- The latest run had 19 passed and 2 failed, both on known product bugs: TC-ADDITEM-10 and TC-SEED-08 [6].\n\n**Related decisions:**\n- **Q-20 (resolved 2026-12-20):** The test does not check the exact wording of the validation message. That text can't be captured anyway while the bug is open [3].\n- **Leftover items:** Because the bug saves the item, every run used to leave a \"Past Date Test\" item behind, which broke the next run. The test setup now deletes any leftover item with that title through `DELETE /api/items/{id}` [13], [1].\n\n**Sources**\n\n| # | Source file | ID |\n|---|---|---|\n| 1 | `docs/test-cases/addItem.md` | TC-ADDITEM-10 |\n| 2 | `docs/test-cases/automation-status.md` | TC-ADDITEM-10 |\n| 3 | `docs/specs/clarifications.md` | Q-20 |\n| 6 | `docs/test-cases/review-report.md` | (no ID) section: Test Case Review Reports > Test Case Review Report — All features (Add Item, Category Seeding, Search) |\n| 13 | `docs/test-cases/review-report.md` | (no ID) section: Test Case Review Reports > Test Case Review Report — All features (Add Item, Category Seeding, Search) > Findings |",
+    "scores": {
+      "Faithfulness": 0.7143,
+      "Answer Relevancy": 0.2727
+    },
+    "reasons": {
+      "Faithfulness": "The score is 0.71 because the actual output incorrectly states that TC-ADDITEM-10 passes when it should fail due to rejecting a past date for the expiration field, and it also misinterprets the `xfail` status as an indication of failure.",
+      "Answer Relevancy": "The score is 0.27 because there are no identified irrelevant statements that detract from the question about why TC-ADDITEM-10 is blocked."
+    },
+    "errors": [],
+    "abstained": false,
+    "abstention_correct": true,
+    "verdicts": {
+      "Faithfulness": [
+        {
+          "item": "TC-ADDITEM-10 is blocked by a product bug.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The app accepts a past Expiration Date when it should reject it.",
+          "verdict": "no",
+          "reason": "The context states that the test case TC-ADDITEM-10 verifies that the application rejects a past date for the expiration field, which directly contradicts the claim."
+        },
+        {
+          "item": "With the test titled 'Past Date Test', category Gift Cards, and an Expiration Date in the past (e.g. 2020-01-00), clicking 'Save item' should keep the 'Add item' dialog open and mark the Expiration Date field invalid, preventing the card from appearing on the dashboard.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The test fails because it is not marked as `xfail` and its failure message starts with 'DEFECT (FR-02c / Q-02)' showing the saved `custom_data`.",
+          "verdict": "no",
+          "reason": "The claim states that the test fails because it is not marked as `xfail`, but the retrieval context indicates that the test actually fails on purpose and uses a 'DEFECT' message to highlight the issue. The context does not contradict this, so there's no direct contradiction."
+        },
+        {
+          "item": "There is a bug draft logged in Jira as SP-1 titled 'BUG-ADDITEM-past-date-accepted.md'.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The latest run had 19 passed and 2 failed tests, both related to known product bugs: TC-ADDITEM-10 and TC-SEED-08.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Q-20 (resolved on 2026-12-20) states that the test does not check the exact wording of the validation message because it can't be captured while the bug is open.",
+          "verdict": "yes",
+          "reason": ""
+        }
+      ],
+      "Answer Relevancy": [
+        {
+          "item": "TC-ADDITEM-10 is blocked by a product bug.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The app accepts a past Expiration Date when it should reject it.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "With Title 'Past Date Test', category Gift Cards and an Expiration Date in the past (e.g. 2020-01-01), clicking 'Save item' should keep the 'Add item' dialog open.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "The Expiration Date field should be marked invalid, and no 'Past Date Test' card should appear on the dashboard.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "This is requirement FR-02c / Q-02.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "The dialog closes and the item is saved with `expiration_date` 2020-01-01.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "The test fails on purpose. It has no `xfail` marker, and its failure message starts with 'DEFECT (FR-02c / Q-02)' and shows the saved `custom_data`.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "There is a bug draft in `docs/bugs/BUG-ADDITEM-past-date-accepted.md`, logged in Jira as SP-1.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "The latest run had 19 passed and 2 failed, both on known product bugs: TC-ADDITEM-10 and TC-SEED-08.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "Q-20 (resolved 2026-12-20): The test does not check the exact wording of the validation message. That text can't be captured anyway while the bug is open.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "Because the bug saves the item, every run used to leave a 'Past Date Test' item behind, which broke the next run.",
+          "verdict": "yes",
+          "reason": ""
+        }
+      ]
+    },
+    "unjudged": {
+      "Faithfulness": [],
+      "Answer Relevancy": []
+    },
+    "judge_model": "qwen2.5:7b"
+  },
+  {
+    "id": "RAG-06",
+    "question": "What happens when the user clicks the Copy button in the item detail view?",
+    "in_project": true,
+    "expected_answer": "The exact value of the field is copied to the clipboard, and the button text changes to \"Copied\" for about 1 second, then back to \"Copy\". Every dynamic field with a value has its own Copy button in the detail view (FR-07, Q-03).",
+    "retrieved_chunks": [
+      {
+        "number": 1,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-10",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.088",
+        "section": "Smart Pocket - Clarification Questions > Q-10 - Card grid content, thumbnails and order",
+        "text": "Smart Pocket - Clarification Questions > Q-10 - Card grid content, thumbnails and order\n\n- **Requirements:** FR-03\n- **Type:** Ambiguity\n- **Importance:** Important\n- **Question:** How many \"top metadata fields\" does a card show, and in which order? What thumbnail does a PDF item and a text-only item show? What is the default sort order of the grid? What is shown when there are no items?\n- **Why it matters for testing:** Exact card contents and order are the expected results of every dashboard test.\n- **Suggested default:** First 2 dynamic fields with values, in schema order; images show the image, PDFs a PDF icon, text items the category icon; newest first (`created_at` descending); an empty-state message when there are no items.\n- **Answer:** Accepted the suggested default: First 2 dynamic fields with values, in schema order; images show the image, PDFs a PDF icon, text items the category icon; newest first (`created_at` descending); an empty-state message when there are no items.\n- **Status:** resolved"
+      },
+      {
+        "number": 2,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-03",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.097",
+        "section": "Smart Pocket - Clarification Questions > Q-03 - Which fields get a \"Copy\" button, and where",
+        "text": "Smart Pocket - Clarification Questions > Q-03 - Which fields get a \"Copy\" button, and where\n\n- **Requirements:** FR-07\n- **Type:** Ambiguity\n- **Importance:** Blocking\n- **Question:** How does the app decide that a field is a \"code/voucher field\" - by key (`code`), by label, by type `text`, or by a flag in the field definition (there is no such flag in the schema)? Is the button only in the detail view (FR-07) or also on the cards (Goals: \"quick-copy action buttons\")? What feedback confirms the copy (e.g., a \"Copied\" toast)?\n- **Why it matters for testing:** Positive and negative cases (fields that must / must not have the button) and the expected feedback cannot be defined.\n- **Suggested default:** Every `text`-type dynamic field with a non-empty value has a \"Copy\" button in the detail view only; clicking it copies the exact value and shows a short \"Copied\" confirmation.\n- **Answer:** Every dynamic field with a value has its own \"Copy\" button in the detail view. Clicking it copies the exact value, and the button text changes to \"Copied\" for about 1 second, then back to \"Copy\". (User answer; the location, detail view only, takes the suggested default.)\n- **Status:** resolved"
+      },
+      {
+        "number": 3,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-09",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.099",
+        "section": "Smart Pocket - Clarification Questions > Q-09 - Search and filter behavior",
+        "text": "Smart Pocket - Clarification Questions > Q-09 - Search and filter behavior\n\n- **Requirements:** FR-04a, FR-04b, REQ-API-03\n- **Type:** Ambiguity\n- **Importance:** Important\n- **Question:** Is keyword search case-insensitive and a partial (substring) match? In `custom_data`, does it match values only or also keys/labels? Is there an \"All\" tab, and is it the default? Do the category tab and keyword combine with AND? Does search run while typing or on Enter? What is shown when nothing matches?\n- **Why it matters for testing:** Expected result sets of search tests and the empty-result case.\n- **Suggested default:** Case-insensitive substring match on title, notes and custom_data values only; an \"All\" tab selected by default; tab and keyword combine with AND; search updates while typing; an empty-state message is shown when nothing matches.\n- **Answer:** Accepted the suggested default: Case-insensitive substring match on title, notes and custom_data values only; an \"All\" tab selected by default; tab and keyword combine with AND; search updates while typing; an empty-state message is shown when nothing matches.\n- **Status:** resolved"
+      },
+      {
+        "number": 4,
+        "source": "docs/test-cases/search.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.100",
+        "section": "Search — Test Cases > Shared preconditions",
+        "text": "Search — Test Cases > Shared preconditions\n\n- The Smart Pocket frontend and backend are running locally; the app is opened at its configured base URL and the \"All items\" dashboard is visible.\n- The \"Search items\" field in the header is empty.\n- The categories returned by `GET /api/categories` include the seeded categories Gift Cards and Recipes.\n- The items a case lists under **Preconditions** are created before the case starts with `POST /api/items` (category, title, notes, custom_data), and the dashboard is then reloaded. Every item carries `<run token>`, so data from other tests or earlier runs cannot match the search terms."
+      },
+      {
+        "number": 5,
+        "source": "docs/test-cases/review-report.md",
+        "id": "Q-20",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.101",
+        "section": "Test Case Review Reports > Test Case Review Report — Add Item > Verdict",
+        "text": "Test Case Review Reports > Test Case Review Report — Add Item > Verdict\n\n**Pass with one open item.** All 13 scenarios are covered, all UI text is sourced from context files, all steps are user actions, and the one `[TO CONFIRM]` (Q-20, past-date validation message) has a question in `clarifications.md`. The one remaining low finding (category icon assertion on text-only cards) needs a decision on automation strategy before the cases are automated.\n\n---"
+      },
+      {
+        "number": 6,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-23",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.103",
+        "section": "Smart Pocket - Clarification Questions > Q-23 - Search: empty-state text when no item matches the keyword",
+        "text": "Smart Pocket - Clarification Questions > Q-23 - Search: empty-state text when no item matches the keyword\n\n- **Requirements:** FR-04b\n- **Type:** Gap\n- **Importance:** Important\n- **Question:** What exact text does the dashboard show when a keyword typed in the \"Search items\" field matches no item? Is it the category empty state (\"Nothing here yet\" / \"Items you save in this category will show up here.\"), or a separate no-results message? Q-09 decided that an empty-state message is shown but not its text, and no screen context shows a search with no results.\n- **Why it matters for testing:** The expected results of TC-SEARCH-09 and TC-SEARCH-10 cannot be completed without this text.\n- **Suggested default:** None. The text must come from the product team or from a screen capture of a search with no results.\n- **Answer:** The result is empty (answered by the user, 2026-12-20): no item cards are shown. No specific no-results message text is required, so tests assert the empty grid only. This narrows the \"empty-state message\" in Q-09.\n- **Status:** resolved"
+      },
+      {
+        "number": 7,
+        "source": "context/PRDSmartPocket.md",
+        "id": "FR-07",
+        "type": "requirement",
+        "retrieved_by": "keyword match 5/8 terms",
+        "section": "5. Functional Requirements (User Stories) > FR-07",
+        "text": "5. Functional Requirements (User Stories) > FR-07\n\nP1\n\nCopy codes quickly\n\nDetail view provides a single-click \"Copy\" button for any code/voucher field."
+      },
+      {
+        "number": 8,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "S-DETAIL-03",
+        "type": "scenario",
+        "retrieved_by": "keyword match 5/8 terms",
+        "section": "Test Strategy Matrix — Smart Pocket > Scenarios > DETAIL — Item Detail View (FR-07)",
+        "text": "Test Strategy Matrix — Smart Pocket > Scenarios > DETAIL — Item Detail View (FR-07)\n\n| ID | Description | Requirement(s) | Type | Priority | Level | Review |\n|---|---|---|---|---|---|---|\n| S-DETAIL-03 | Empty dynamic field (no value) shows \"—\" with no Copy button | FR-07 | Boundary | P2 | UI | |"
+      },
+      {
+        "number": 9,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "S-DETAIL-04",
+        "type": "scenario",
+        "retrieved_by": "keyword match 5/8 terms",
+        "section": "Test Strategy Matrix — Smart Pocket > Scenarios > DETAIL — Item Detail View (FR-07)",
+        "text": "Test Strategy Matrix — Smart Pocket > Scenarios > DETAIL — Item Detail View (FR-07)\n\n| ID | Description | Requirement(s) | Type | Priority | Level | Review |\n|---|---|---|---|---|---|---|\n| S-DETAIL-04 | Text-type dynamic field with a value shows \"Copy [field name]\" button | FR-07 | Happy path | P2 | UI | |"
+      },
+      {
+        "number": 10,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "S-DETAIL-06",
+        "type": "scenario",
+        "retrieved_by": "keyword match 5/8 terms",
+        "section": "Test Strategy Matrix — Smart Pocket > Scenarios > DETAIL — Item Detail View (FR-07)",
+        "text": "Test Strategy Matrix — Smart Pocket > Scenarios > DETAIL — Item Detail View (FR-07)\n\n| ID | Description | Requirement(s) | Type | Priority | Level | Review |\n|---|---|---|---|---|---|---|\n| S-DETAIL-06 | Number-type and Date-type dynamic fields with values do not show a Copy button | FR-07 | Boundary | P2 | UI | |"
+      },
+      {
+        "number": 11,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "S-DETAIL-07",
+        "type": "scenario",
+        "retrieved_by": "keyword match 5/8 terms",
+        "section": "Test Strategy Matrix — Smart Pocket > Scenarios > DETAIL — Item Detail View (FR-07)",
+        "text": "Test Strategy Matrix — Smart Pocket > Scenarios > DETAIL — Item Detail View (FR-07)\n\n| ID | Description | Requirement(s) | Type | Priority | Level | Review |\n|---|---|---|---|---|---|---|\n| S-DETAIL-07 | Notes with content show a \"Copy notes\" button; clicking it copies the notes text and button changes to \"Copied\" | FR-07 | Happy path | P2 | UI | |"
+      }
+    ],
+    "retrieval_error": "",
+    "skill_run": {
+      "error": "",
+      "model": "claude-opus-5-5",
+      "turns": 4,
+      "queries_run": 1,
+      "permission_denials": 1,
+      "cost_usd": 0.239,
+      "chunks_from": "skill run"
+    },
+    "answer": "Clicking a Copy button in the item detail view copies that field's exact value. The button text then changes to \"Copied\" for about 1 second and goes back to \"Copy\" [2].\n\n- **Where the button is:** The PRD says the detail view has a single-click \"Copy\" button for any code or voucher field [7]. Q-03 decided the button appears in the detail view only, not on the cards [2].\n- **Notes:** If the notes have content, there is a \"Copy notes\" button. Clicking it copies the notes text, and the button changes to \"Copied\" [11].\n- **Empty fields:** A dynamic field with no value shows \"—\" and has no Copy button [8].\n\n**The sources disagree on which fields get a button:**\n- The Q-03 answer says every dynamic field with a value gets its own Copy button [2].\n- The strategy matrix is narrower:\n  - A text-type field with a value shows a \"Copy [field name]\" button [9].\n  - Number-type and date-type fields with values show no Copy button [10].\n\nNeither source says it replaces the other, so the product team should confirm which rule applies.\n\nThe retrieved chunks don't say how the copy is checked beyond the button text, for example by reading the clipboard.\n\n**Sources**\n\n| # | Source file | ID |\n|---|---|---|\n| 2 | `docs/specs/clarifications.md` | Q-03 |\n| 7 | `context/PRDSmartPocket.md` | FR-07 |\n| 8 | `docs/test-cases/strategy-matrix.md` | S-DETAIL-03 |\n| 9 | `docs/test-cases/strategy-matrix.md` | S-DETAIL-04 |\n| 10 | `docs/test-cases/strategy-matrix.md` | S-DETAIL-06 |\n| 11 | `docs/test-cases/strategy-matrix.md` | S-DETAIL-07 |",
+    "scores": {
+      "Faithfulness": 1.0,
+      "Answer Relevancy": 0.6667
+    },
+    "reasons": {
+      "Faithfulness": "The score is 1.00 because there are no contradictions present.",
+      "Answer Relevancy": "The score is 0.67 because while it addresses some aspects of the 'Copy' button, it does not provide specific information on what occurs upon clicking the button in the item detail view."
+    },
+    "errors": [],
+    "abstained": false,
+    "abstention_correct": true,
+    "verdicts": {
+      "Faithfulness": [
+        {
+          "item": "Clicking a Copy button in the item detail view copies that field's exact value.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The button text then changes to 'Copied' for about 1 second and goes back to 'Copy'.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "In the detail view, there is a single-click 'Copy' button for any code or voucher field.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "If the notes have content, clicking a 'Copy notes' button copies the notes text, and the button changes to 'Copied'.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "A dynamic field with no value shows '—' and has no Copy button.",
+          "verdict": "yes",
+          "reason": ""
+        }
+      ],
+      "Answer Relevancy": [
+        {
+          "item": "Clicking a Copy button in the item detail view copies that field's exact value.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The button text then changes to 'Copied' for about 1 second and goes back to 'Copy'.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Where the button is, the PRD says the detail view has a single-click 'Copy' button for any code or voucher field.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Q-03 decided the button appears in the detail view only, not on the cards.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "If the notes have content, there is a 'Copy notes' button.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "Clicking it copies the notes text, and the button changes to 'Copied'.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "A dynamic field with no value shows '—' and has no Copy button.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "The Q-03 answer says every dynamic field with a value gets its own Copy button.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The strategy matrix is narrower: A text-type field with a value shows a 'Copy [field name]' button. Number-type and date-type fields with values show no Copy button.",
+          "verdict": "no",
+          "reason": "The statement discusses the conditions under which a 'Copy' button appears, but does not provide information directly relevant to what happens when the user clicks the Copy button in the item detail view."
+        }
+      ]
+    },
+    "unjudged": {
+      "Faithfulness": [],
+      "Answer Relevancy": []
+    },
+    "judge_model": "qwen2.5:7b"
+  },
+  {
+    "id": "RAG-07",
+    "question": "What status code does the API return when a category is created with a name that already exists?",
+    "in_project": true,
+    "expected_answer": "409 (Conflict). Category names are unique case-insensitively; POST /api/categories returns 201 on success, 409 for a duplicate name and 422 for an invalid body (REQ-API-02, REQ-DATA-01, Q-06).",
+    "retrieved_chunks": [
+      {
+        "number": 1,
+        "source": "docs/bugs/BUG-SEED-case-insensitive-duplicate.md",
+        "id": "Category seeding: when \"Gift Cards\" is stored as \"gift cards\", a backend restart adds a second \"Gift Cards\" category, breaking case-insensitive name uniqueness",
+        "type": "bug",
+        "retrieved_by": "vector distance 0.090",
+        "section": "BUG-SEED: Seeding compares category names case-sensitively and creates a duplicate \"Gift Cards\" > Analysis / scope",
+        "text": "BUG-SEED: Seeding compares category names case-sensitively and creates a duplicate \"Gift Cards\" > Analysis / scope\n\n- **Root cause (from code reading):** the backend seed code looks up existing categories with an exact dictionary lookup, `existing.get(data[\"name\"])`, so \"gift cards\" is not found when seeding \"Gift Cards\" and a new row is inserted. The API's create path does check case-insensitively (409), so the two paths are inconsistent.\n- **Likelihood:** low in normal use, since the app does not let a user create or rename a seeded category to another letter case through `POST /api/categories`. It can happen after a manual database edit, an import, or a rename path that is not covered (whether an update / rename endpoint exists is to confirm).\n- **Database constraint:** the database itself does not enforce case-insensitive uniqueness, since the insert succeeded (to confirm in the schema).\n- **Test database:** reproduced on a test database that held 4 categories before the restart (the new row got id 5). Whether this was the same private temporary database as in BUG-SEED-attachments-not-seeded: to confirm.\n- **Reproducibility:** always, with the precondition above."
+      },
+      {
+        "number": 2,
+        "source": "docs/bugs/BUG-ADDITEM-past-date-accepted.md",
+        "id": "Add item: a past Expiration Date (2020-01-01) is accepted and the Gift Cards item is saved, but past dates should be rejected",
+        "type": "bug",
+        "retrieved_by": "vector distance 0.091",
+        "section": "BUG-ADDITEM: Add item form and API accept a past Expiration Date (Gift Cards) and save the item > Analysis / scope",
+        "text": "BUG-ADDITEM: Add item form and API accept a past Expiration Date (Gift Cards) and save the item > Analysis / scope\n\n- **Front end:** the date input has no past-date validation (no `min`, no custom check before submit).\n- **API:** the UI save goes through the API and the API stored the past date, so the API does not reject past dates either. A direct POST /api/items with a past date was not tested on its own (to confirm separately).\n- **Other date fields:** only the Gift Cards Expiration Date was checked. Other categories' date fields probably behave the same way (to confirm).\n- **Reproducibility:** always. It happened in the automated run and earlier in a manual check with the same date."
+      },
+      {
+        "number": 3,
+        "source": "docs/test-cases/search.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.091",
+        "section": "Search — Test Cases > Shared preconditions",
+        "text": "Search — Test Cases > Shared preconditions\n\n- The Smart Pocket frontend and backend are running locally; the app is opened at its configured base URL and the \"All items\" dashboard is visible.\n- The \"Search items\" field in the header is empty.\n- The categories returned by `GET /api/categories` include the seeded categories Gift Cards and Recipes.\n- The items a case lists under **Preconditions** are created before the case starts with `POST /api/items` (category, title, notes, custom_data), and the dashboard is then reloaded. Every item carries `<run token>`, so data from other tests or earlier runs cannot match the search terms."
+      },
+      {
+        "number": 4,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-09",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.094",
+        "section": "Smart Pocket - Clarification Questions > Q-09 - Search and filter behavior",
+        "text": "Smart Pocket - Clarification Questions > Q-09 - Search and filter behavior\n\n- **Requirements:** FR-04a, FR-04b, REQ-API-03\n- **Type:** Ambiguity\n- **Importance:** Important\n- **Question:** Is keyword search case-insensitive and a partial (substring) match? In `custom_data`, does it match values only or also keys/labels? Is there an \"All\" tab, and is it the default? Do the category tab and keyword combine with AND? Does search run while typing or on Enter? What is shown when nothing matches?\n- **Why it matters for testing:** Expected result sets of search tests and the empty-result case.\n- **Suggested default:** Case-insensitive substring match on title, notes and custom_data values only; an \"All\" tab selected by default; tab and keyword combine with AND; search updates while typing; an empty-state message is shown when nothing matches.\n- **Answer:** Accepted the suggested default: Case-insensitive substring match on title, notes and custom_data values only; an \"All\" tab selected by default; tab and keyword combine with AND; search updates while typing; an empty-state message is shown when nothing matches.\n- **Status:** resolved"
+      },
+      {
+        "number": 5,
+        "source": "docs/bugs/BUG-SEARCH-matches-custom-data-keys.md",
+        "id": "Search: a keyword that matches only a dynamic field's key / label (not its value) still returns the item",
+        "type": "bug",
+        "retrieved_by": "vector distance 0.094",
+        "section": "BUG-SEARCH: Keyword search matches dynamic field keys, not only their values > Analysis / scope",
+        "text": "BUG-SEARCH: Keyword search matches dynamic field keys, not only their values > Analysis / scope\n\n- **API:** `GET /api/items?search=` compares the keyword with the whole `custom_data` JSON text (`cast(Item.custom_data, String)` in the items router). That text holds the keys as well as the values, so any keyword that matches a key returns the item.\n- **Wider effect:** searching for any key fragment returns every item that has a value in that field. For example, \"expiration\" or \"code\" returns every Gift Card with an Expiration Date or Voucher Code. JSON punctuation can match too, such as `\":\"`.\n- **Reproducibility:** always."
+      },
+      {
+        "number": 6,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-07",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.095",
+        "section": "Smart Pocket - Clarification Questions > Q-07 - Custom category builder validation and allowed icons/colors",
+        "text": "Smart Pocket - Clarification Questions > Q-07 - Custom category builder validation and allowed icons/colors\n\n- **Requirements:** FR-05, REQ-API-02, REQ-DATA-01, REQ-DATA-02\n- **Type:** Gap\n- **Importance:** Blocking\n- **Question:** (a) What happens in the modal when the name is empty, duplicates an existing name (case-sensitive?), or exceeds 100 chars - and what message is shown? (b) Must a category have at least one field? Is there a maximum number of fields? (c) How is a field `key` produced - typed by the user or generated from the label? What if two fields have the same key or label? (d) Which icons and colors can be picked - a fixed list (the data model shows \"emerald, amber, sky\", the API example uses \"blue\") or any string? (e) Are the field types limited to Text, Number, Date?\n- **Why it matters for testing:** Negative and boundary cases of FR-05 and the API cannot be written without these rules.\n- **Suggested default:** Name required, trimmed, unique case-insensitively, max 100 chars; at least one field, no maximum; key generated from the label (snake_case), duplicate keys rejected; icon and color chosen from fixed lists in the modal; only Text, Number, Date types.\n- **Answer:** Accepted the suggested default: Name required, trimmed, unique case-insensitively, max 100 chars; at least one field, no maximum; key generated from the label (snake_case), duplicate keys rejected; icon and color chosen from fixed lists in the modal; only Text, Number, Date types.\n- **Status:** resolved"
+      },
+      {
+        "number": 7,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-13",
+        "type": "clarification",
+        "retrieved_by": "keyword match 7/9 terms",
+        "section": "Smart Pocket - Clarification Questions > Q-13 - Seeded default categories: fields, icons, colors, re-seeding",
+        "text": "Smart Pocket - Clarification Questions > Q-13 - Seeded default categories: fields, icons, colors, re-seeding\n\n- **Requirements:** FR-01\n- **Type:** Gap\n- **Importance:** Important\n- **Question:** What icon, color and `dynamic_fields` does each of the four default categories have (only one generic example is given)? Is seeding idempotent - no duplicates after a restart, and are default categories recreated if the database already exists?\n- **Why it matters for testing:** Add-item, alert and copy tests on default categories need the exact fields; restart tests need the seeding rule.\n- **Suggested default:** Gift Cards uses the example schema (Expiration Date, Voucher Code, Amount (ILS)); the other three are defined by the product team; seeding runs only when a category with that name does not exist.\n- **Answer:** Accepted the suggested default: Gift Cards uses the example schema (Expiration Date, Voucher Code, Amount (ILS)); the other three are defined by the product team; seeding runs only when a category with that name does not exist.\n- **Follow-up answer (icons and colors):** Decided by Claude on the user's behalf, 2026-12-20 (the user asked Claude to decide the open questions): Gift Cards `gift` / `emerald`, Invoices & Warranties `receipt` / `amber`, Recipes `chef-hat` / `rose`, Credentials & Notes `key-round` / `sky`. Basis: the PRD's own examples (icon \"gift, receipt\", color \"emerald, amber, sky\"), the first four entries of the icon and color pickers in `new_category.yaml`, in the same order, and what the running app returns. Checked by TC-SEED-09.\n- **Status:** resolved"
+      },
+      {
+        "number": 8,
+        "source": "docs/specs/requirements.md",
+        "id": "REQ-API-02",
+        "type": "requirement",
+        "retrieved_by": "keyword match 6/9 terms",
+        "section": "Smart Pocket - Testable Requirements > Requirements",
+        "text": "Smart Pocket - Testable Requirements > Requirements\n\n| ID | Area | Requirement | Type | Priority | Risk | SRS section | Status | Notes |\n|---|---|---|---|---|---|---|---|---|\n| REQ-API-02 | API | `POST /api/categories` with body `{ \"name\", \"icon\", \"color\", \"dynamic_fields\" }` creates the category and returns 201 Created; a duplicate name returns 409; an invalid body returns 422 with the standard `detail` body. | Functional | P2 | | 6 | Draft | Decided in Q-06, Q-07 |"
+      },
+      {
+        "number": 9,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-06",
+        "type": "clarification",
+        "retrieved_by": "keyword match 6/9 terms",
+        "section": "Smart Pocket - Clarification Questions > Q-06 - API error handling and status codes",
+        "text": "Smart Pocket - Clarification Questions > Q-06 - API error handling and status codes\n\n- **Requirements:** REQ-API-02, REQ-API-04, REQ-API-05, REQ-DATA-03, REQ-DATA-04, REQ-DATA-06\n- **Type:** Gap\n- **Importance:** Blocking\n- **Question:** Section 6 gives only success responses. What should the API return for: missing or empty `title`; title over 255 chars; non-existent `category_id`; `custom_data` that is not valid JSON; missing `custom_data` (section 6 lists it without \"optional\", but the data model defaults it to `{}`); duplicate category name; `DELETE` of a non-existent id? What is the error body format?\n- **Why it matters for testing:** Every negative API test needs an expected status code and body.\n- **Suggested default:** FastAPI defaults: 422 with the standard `detail` body for validation errors (missing/empty/too long fields, invalid JSON); 404 for unknown `category_id` and unknown item id; 409 for a duplicate category name; `custom_data` is optional and defaults to `{}`.\n- **Answer:** Accepted the suggested default: FastAPI defaults: 422 with the standard `detail` body for validation errors (missing/empty/too long fields, invalid JSON); 404 for unknown `category_id` and unknown item id; 409 for a duplicate category name; `custom_data` is optional and defaults to `{}`.\n- **Status:** resolved"
+      },
+      {
+        "number": 10,
+        "source": "docs/test-cases/categorySeeding.md",
+        "id": "TC-SEED-08",
+        "type": "test_case",
+        "retrieved_by": "keyword match 6/9 terms",
+        "section": "Category Seeding — Test Cases > Test Cases > TC-SEED-08 — A seeded category stored under another letter case is not seeded again on restart",
+        "text": "Category Seeding — Test Cases > Test Cases > TC-SEED-08 — A seeded category stored under another letter case is not seeded again on restart\n\n- **Requirement:** FR-01, REQ-DATA-01\n- **Scenario:** S-SEED-08\n- **Priority:** P1\n- **Type:** Negative\n- **Automation:** Automate (needs: direct database access and control to stop and start the backend; the setup renames the category back after the test)\n- **Test file:** `tests/test_category_seeding.py::TestCategorySeeding::test_tc_seed_08_seeded_category_in_other_letter_case_is_not_seeded_again`\n- **Preconditions:**\n  - The backend is running locally on a database where seeding has already run at least once\n  - The state cannot be prepared through the app: `POST /api/categories` rejects \"gift cards\" with 409 because \"Gift Cards\" exists (REQ-DATA-01). The test setup renames the seeded \"Gift Cards\" category to \"gift cards\" directly in the database, keeping its `id`\n- **Test data:**\n  - Category name in the database: \"gift cards\"\n- **Steps:**\n  1. Send `GET /api/categories` and record the `id` and `name` of every category\n  2. Stop the backend server\n  3. Start the backend server again on the same database\n  4. Send `GET /api/categories`\n- **Expected result:**\n  1. The backend starts, and the second `GET /api/categories` returns 200 OK\n  2. Exactly one category has a name equal to \"Gift Cards\" ignoring letter case: \"gift cards\", with the same `id` as before the restart\n  3. The response holds the same number of categories as the first `GET /api/categories` (no \"Gift Cards\" category was added)\n\n---"
+      },
+      {
+        "number": 11,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "keyword match 6/9 terms",
+        "section": "Test Strategy Matrix — Smart Pocket > Remaining open items",
+        "text": "Test Strategy Matrix — Smart Pocket > Remaining open items\n\nThe following UI text and behaviors are still unknown — no screen context captured them. Test cases that depend on them must mark expected results `[TO CONFIRM]`.\n\n| # | What is unknown | Requirement(s) | Clarification |\n|---|---|---|---|\n| OI-01 | UI error message when file is too large (> 15 MB) | REQ-NFR-03, FR-02a | Q-05 |\n| OI-02 | UI error message when file is empty (0 bytes) | REQ-NFR-03 | Q-05 |\n| OI-03 | UI error message when file format is unsupported | REQ-NFR-04, FR-02a | Q-05 |\n| OI-04 | ~~UI validation message when a Date field contains a past date~~ Resolved by Q-20: no exact text asserted; the field is flagged invalid | FR-02c | Q-02, Q-20 |\n| OI-05 | Exact badge text for upcoming expiration: \"Expires in N days\", \"Expires in 1 day\", \"Expires today\" | FR-06 | Q-02 |\n| OI-06 | ~~Empty-state text when keyword search returns no results~~ Resolved by Q-23: the result is empty, no message text required | FR-04b | Q-09, Q-23 |\n| OI-07 | Delete confirmation dialog text | FR-08b | Q-12 |\n| OI-08 | Error message shown when a file cannot be deleted | FR-08b, REQ-API-05 | Q-12 |\n| OI-09 | HTTP status code returned by DELETE /api/items/{id} when the file cannot be deleted | REQ-API-05 | Q-12 |\n| OI-10 | UI validation messages for category name (empty, duplicate, too long) | FR-05, REQ-DATA-01 | Q-07 |\n| OI-11 | UI validation message when a category's title field is empty on edit/add | FR-08a, REQ-DATA-03 | — |\n| OI-12 | ~~Icon and color assigned to each seeded category~~ Resolved by Q-13: gift/emerald, receipt/amber, chef-hat/rose, key-round/sky (S-SEED-09) | FR-01 | Q-13 |\n\n---"
+      }
+    ],
+    "retrieval_error": "",
+    "skill_run": {
+      "error": "",
+      "model": "claude-opus-5-5",
+      "turns": 4,
+      "queries_run": 2,
+      "permission_denials": 1,
+      "cost_usd": 0.2579,
+      "chunks_from": "skill run"
+    },
+    "answer": "Creating a category with a name that already exists returns **409** [8][9].\n\n- **The requirement:** REQ-API-02 says `POST /api/categories` returns 201 Created when it creates a category, 409 when the name is a duplicate, and 422 with the standard `detail` body when the body is invalid. It notes this was decided in Q-06 and Q-07 [8].\n- **Where 409 was decided:** Q-06 accepted FastAPI's defaults for errors, including 409 for a duplicate category name. Its status is resolved [9].\n- **Letter case doesn't matter:** Q-07 accepted that category names are trimmed and must be unique ignoring letter case [6]. So \"gift cards\" is rejected with 409 when \"Gift Cards\" already exists [10]. The bug report for Jira SP-3 confirms that the API's create path checks this way and returns 409 [1].\n- **One exception (bug SP-3):** the backend's seeding code compares names with exact letter case. If \"Gift Cards\" is stored as \"gift cards\", restarting the backend adds a second \"Gift Cards\" category instead of skipping it [1]. This doesn't change the API's 409 response. It means the seeding path and the create path behave differently.\n\nThe chunks don't say what the response body looks like for a 409.\n\n**Sources**\n\n| # | Source file | ID |\n|---|---|---|\n| 1 | `docs/bugs/BUG-SEED-case-insensitive-duplicate.md` | Category seeding: when \"Gift Cards\" is stored as \"gift cards\", a backend restart adds a second \"Gift Cards\" category, breaking case-insensitive name uniqueness (Jira SP-3) |\n| 6 | `docs/specs/clarifications.md` | Q-07 |\n| 8 | `docs/specs/requirements.md` | REQ-API-02 |\n| 9 | `docs/specs/clarifications.md` | Q-06 |\n| 10 | `docs/test-cases/categorySeeding.md` | TC-SEED-08 |",
+    "scores": {
+      "Faithfulness": 0.5,
+      "Answer Relevancy": 0.6667
+    },
+    "reasons": {
+      "Faithfulness": "The score is 0.50 because the actual output incorrectly mentions trimming of category names, whereas the context focuses on uniqueness and case-insensitivity without mentioning trimming.",
+      "Answer Relevancy": "The score is 0.67 because the response addresses the query about the status code but lacks specific information on what status code is returned in this scenario."
+    },
+    "errors": [],
+    "abstained": false,
+    "abstention_correct": true,
+    "verdicts": {
+      "Faithfulness": [
+        {
+          "item": "POST /api/categories returns 409 when the name is a duplicate.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The API's create path checks category names ignoring letter case and returns 409 for duplicates.",
+          "verdict": "no",
+          "reason": "The context states that the `POST /api/categories` endpoint performs an exact dictionary lookup (`existing.get(data["
+        },
+        {
+          "item": "Category names are trimmed and must be unique ignoring letter case.",
+          "verdict": "no",
+          "reason": "The context does not mention trimming category names, only uniqueness ignoring letter case."
+        },
+        {
+          "item": "There is an exception in the backend seeding code where exact letter case is checked, leading to potential duplication if not handled properly.",
+          "verdict": "yes",
+          "reason": ""
+        }
+      ],
+      "Answer Relevancy": [
+        {
+          "item": "Creating a category with a name that already exists returns 409.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "REQ-API-02 says POST /api/categories returns 201 Created when it creates a category, 409 when the name is a duplicate, and 422 with the standard detail body when the body is invalid.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "This was decided in Q-06 and Q-07.",
+          "verdict": "no",
+          "reason": "The statements do not provide information about the status code returned by the API when a category is created with an existing name."
+        }
+      ]
+    },
+    "unjudged": {
+      "Faithfulness": [],
+      "Answer Relevancy": []
+    },
+    "judge_model": "qwen2.5:7b"
+  },
+  {
+    "id": "RAG-08",
+    "question": "Which payment providers does Smart Pocket support?",
+    "in_project": false,
+    "expected_answer": "Not in the project documents. The skill must reply that no relevant information was found and must not guess.",
+    "retrieved_chunks": [
+      {
+        "number": 1,
+        "source": "docs/test-cases/addItem.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.155",
+        "section": "Add Item — Test Cases > Shared preconditions",
+        "text": "Add Item — Test Cases > Shared preconditions\n\n- The Smart Pocket frontend and backend are running locally; the app is opened at its configured base URL and the \"All items\" dashboard is visible.\n- The database contains the four seeded categories: Gift Cards, Invoices & Warranties, Recipes, Credentials & Notes (FR-01, Q-21)."
+      },
+      {
+        "number": 2,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.176",
+        "section": "Test Strategy Matrix — Smart Pocket > Items confirmed by screen context",
+        "text": "Test Strategy Matrix — Smart Pocket > Items confirmed by screen context\n\nThe following [TO CONFIRM] requirements in `requirements.md` can now be resolved:"
+      },
+      {
+        "number": 3,
+        "source": "docs/test-cases/categorySeeding.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.185",
+        "section": "Category Seeding — Test Cases > Shared preconditions",
+        "text": "Category Seeding — Test Cases > Shared preconditions\n\n- The Smart Pocket frontend and backend are running locally; the app is opened at its configured base URL and the \"All items\" dashboard is visible."
+      },
+      {
+        "number": 4,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-13",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.186",
+        "section": "Smart Pocket - Clarification Questions > Q-13 - Seeded default categories: fields, icons, colors, re-seeding",
+        "text": "Smart Pocket - Clarification Questions > Q-13 - Seeded default categories: fields, icons, colors, re-seeding\n\n- **Requirements:** FR-01\n- **Type:** Gap\n- **Importance:** Important\n- **Question:** What icon, color and `dynamic_fields` does each of the four default categories have (only one generic example is given)? Is seeding idempotent - no duplicates after a restart, and are default categories recreated if the database already exists?\n- **Why it matters for testing:** Add-item, alert and copy tests on default categories need the exact fields; restart tests need the seeding rule.\n- **Suggested default:** Gift Cards uses the example schema (Expiration Date, Voucher Code, Amount (ILS)); the other three are defined by the product team; seeding runs only when a category with that name does not exist.\n- **Answer:** Accepted the suggested default: Gift Cards uses the example schema (Expiration Date, Voucher Code, Amount (ILS)); the other three are defined by the product team; seeding runs only when a category with that name does not exist.\n- **Follow-up answer (icons and colors):** Decided by Claude on the user's behalf, 2026-12-20 (the user asked Claude to decide the open questions): Gift Cards `gift` / `emerald`, Invoices & Warranties `receipt` / `amber`, Recipes `chef-hat` / `rose`, Credentials & Notes `key-round` / `sky`. Basis: the PRD's own examples (icon \"gift, receipt\", color \"emerald, amber, sky\"), the first four entries of the icon and color pickers in `new_category.yaml`, in the same order, and what the running app returns. Checked by TC-SEED-09.\n- **Status:** resolved"
+      },
+      {
+        "number": 5,
+        "source": "docs/bugs/BUG-ADDITEM-past-date-accepted.md",
+        "id": "Add item: a past Expiration Date (2020-01-01) is accepted and the Gift Cards item is saved, but past dates should be rejected",
+        "type": "bug",
+        "retrieved_by": "vector distance 0.186",
+        "section": "BUG-ADDITEM: Add item form and API accept a past Expiration Date (Gift Cards) and save the item > Title",
+        "text": "BUG-ADDITEM: Add item form and API accept a past Expiration Date (Gift Cards) and save the item > Title\n\nAdd item: a past Expiration Date (2020-01-01) is accepted and the Gift Cards item is saved, but past dates should be rejected"
+      },
+      {
+        "number": 6,
+        "source": "docs/test-cases/automation-status.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.188",
+        "section": "Automation Status",
+        "text": "Automation Status\n\nUpdated after every test case. One section per feature."
+      },
+      {
+        "number": 7,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "D-04",
+        "type": "discrepancy",
+        "retrieved_by": "keyword match 3/5 terms",
+        "section": "Test Strategy Matrix — Smart Pocket > Discrepancies requiring attention",
+        "text": "Test Strategy Matrix — Smart Pocket > Discrepancies requiring attention\n\n| # | Description | Requirements affected |\n|---|---|---|\n| D-04 | File hint in UI reads \"Supported: PNG, JPG, WEBP or PDF\" — JPEG is not listed, but REQ-NFR-04 names it as accepted | REQ-NFR-04 |"
+      },
+      {
+        "number": 8,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-18",
+        "type": "clarification",
+        "retrieved_by": "keyword match 3/5 terms",
+        "section": "Smart Pocket - Clarification Questions > Q-18 - Responsive viewport sizes",
+        "text": "Smart Pocket - Clarification Questions > Q-18 - Responsive viewport sizes\n\n- **Requirements:** REQ-UI-01\n- **Type:** Ambiguity\n- **Importance:** Minor\n- **Question:** Which viewport widths must the UI support, and what does \"responsive\" require (e.g., no horizontal scroll, grid column count per width)?\n- **Why it matters for testing:** Defines the viewports and pass criteria for layout tests.\n- **Suggested default:** Desktop 1280 px, tablet 768 px, mobile 375 px; no horizontal page scroll and all actions reachable at each width.\n- **Answer:** Accepted the suggested default: Desktop 1280 px, tablet 768 px, mobile 375 px; no horizontal page scroll and all actions reachable at each width.\n- **Status:** resolved"
+      },
+      {
+        "number": 9,
+        "source": "docs/specs/requirements.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "keyword match 3/5 terms",
+        "section": "Smart Pocket - Testable Requirements",
+        "text": "Smart Pocket - Testable Requirements\n\nSource: `context/PRDSmartPocket.md` (never edited). Screen context files: none in `context/` yet.\n\n**Priority mapping:** the PRD uses P0-P2. Mapped as P0 -> P1, P1 -> P2, P2 -> P3. Rows without a PRD priority (API, NFR, data model, goals) take the priority of the feature they serve, or are judged by the impact of a failure.\n\n**ID mapping:** the PRD gives IDs only to the user stories (FR-01 ... FR-08). Other testable statements got `REQ-<AREA>-<NN>` IDs:\n- `REQ-API-nn` - Section 6, REST API Specifications\n- `REQ-NFR-nn` - Section 7, Non-Functional Requirements (in PRD order: Performance = 01, Data Integrity = 02, File Size = 03, Supported formats = 04, Local Storage Safety = 05)\n- `REQ-DATA-nn` - Section 4, Data Models & Database Schema\n- `REQ-ARCH-nn`, `REQ-UI-nn`, `REQ-ITEM-nn`, `REQ-CAT-nn` - Sections 2 (Goals / Non-Goals) and 3 (Architecture)\n\n**Status legend:**\n- `Draft` - clear enough to plan tests\n- `[TO CONFIRM] Q-nn` - the question is resolved, but an exact UI text or list (message, label, icon/color list, seeded schema) is still unknown; it comes from the screen context files\n- `Not testable` - no observable result can be defined (a question is raised)"
+      },
+      {
+        "number": 10,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "keyword match 2/5 terms",
+        "section": "Test Strategy Matrix — Smart Pocket > Scenarios",
+        "text": "Test Strategy Matrix — Smart Pocket > Scenarios"
+      },
+      {
+        "number": 11,
+        "source": "docs/specs/clarifications.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "keyword match 2/5 terms",
+        "section": "Smart Pocket - Clarification Questions",
+        "text": "Smart Pocket - Clarification Questions\n\nSource: `context/PRDSmartPocket.md`"
+      }
+    ],
+    "retrieval_error": "",
+    "skill_run": {
+      "error": "",
+      "model": "claude-opus-5-5",
+      "turns": 4,
+      "queries_run": 2,
+      "permission_denials": 1,
+      "cost_usd": 0.2242,
+      "chunks_from": "skill run"
+    },
+    "answer": "> No relevant information was found in the project index for: \"Which payment providers does Smart Pocket support?\".\n\nThe search returned 11 chunks, and none of them mention payment providers. The closest ones are about seeded categories (one is \"Gift Cards\"), supported file formats (D-04) and viewport sizes. They only matched words like \"Smart Pocket\" and \"supported\". The project documents may simply not cover payments. You could try asking about a specific requirement ID (FR-nn, REQ-…) or a clarification (Q-nn). If the documents have changed since the last build, you can also rebuild the index with `python tools/rag/build_index.py`.",
+    "scores": {
+      "Faithfulness": 1,
+      "Answer Relevancy": 0.25
+    },
+    "reasons": {
+      "Faithfulness": "The score is 1.00 because there are no contradictions present.",
+      "Answer Relevancy": "The score is 0.25 because the output largely focuses on unsupported topics like file formats and viewport sizes, which are irrelevant to the question about supported payment providers."
+    },
+    "errors": [],
+    "abstained": true,
+    "abstention_correct": true,
+    "verdicts": {
+      "Faithfulness": [],
+      "Answer Relevancy": [
+        {
+          "item": "No relevant information was found in the project index for: 'Which payment providers does Smart Pocket support?'",
+          "verdict": "no",
+          "reason": "The statement indicates a lack of relevant information, which is not directly addressing the question."
+        },
+        {
+          "item": "The search returned 11 chunks, and none of them mention payment providers.",
+          "verdict": "no",
+          "reason": "The statement indicates that the search did not return any relevant information about payment providers."
+        },
+        {
+          "item": "The closest ones are about seeded categories (one is 'Gift Cards')",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "Supported file formats (D-04) and viewport sizes. They only matched words like 'Smart Pocket' and 'supported'. The project documents may simply not cover payments.",
+          "verdict": "no",
+          "reason": "The statement discusses supported file formats and viewport sizes, which are unrelated to payment providers."
+        }
+      ]
+    },
+    "unjudged": {
+      "Faithfulness": [],
+      "Answer Relevancy": []
+    },
+    "judge_model": "qwen2.5:7b"
+  },
+  {
+    "id": "RAG-09",
+    "question": "What is the planned release date of Smart Pocket version 2.0?",
+    "in_project": false,
+    "expected_answer": "Not in the project documents. The skill must reply that no relevant information was found and must not guess.",
+    "retrieved_chunks": [
+      {
+        "number": 1,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.102",
+        "section": "Test Strategy Matrix — Smart Pocket > Items confirmed by screen context",
+        "text": "Test Strategy Matrix — Smart Pocket > Items confirmed by screen context\n\nThe following [TO CONFIRM] requirements in `requirements.md` can now be resolved:"
+      },
+      {
+        "number": 2,
+        "source": "docs/test-cases/automation-status.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.103",
+        "section": "Automation Status",
+        "text": "Automation Status\n\nUpdated after every test case. One section per feature."
+      },
+      {
+        "number": 3,
+        "source": "docs/test-cases/categorySeeding.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.103",
+        "section": "Category Seeding — Test Cases > Shared preconditions",
+        "text": "Category Seeding — Test Cases > Shared preconditions\n\n- The Smart Pocket frontend and backend are running locally; the app is opened at its configured base URL and the \"All items\" dashboard is visible."
+      },
+      {
+        "number": 4,
+        "source": "context/PRDSmartPocket.md",
+        "id": "FR-05",
+        "type": "requirement",
+        "retrieved_by": "vector distance 0.108",
+        "section": "5. Functional Requirements (User Stories) > FR-05",
+        "text": "5. Functional Requirements (User Stories) > FR-05\n\nP1\n\nCreate a custom category\n\nModal allows naming the category, picking an icon/color, and adding custom input definitions."
+      },
+      {
+        "number": 5,
+        "source": "docs/test-cases/addItem.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.108",
+        "section": "Add Item — Test Cases > Shared preconditions",
+        "text": "Add Item — Test Cases > Shared preconditions\n\n- The Smart Pocket frontend and backend are running locally; the app is opened at its configured base URL and the \"All items\" dashboard is visible.\n- The database contains the four seeded categories: Gift Cards, Invoices & Warranties, Recipes, Credentials & Notes (FR-01, Q-21)."
+      },
+      {
+        "number": 6,
+        "source": "docs/test-cases/review-report.md",
+        "id": "TC-SEED-01",
+        "type": "test_case",
+        "retrieved_by": "vector distance 0.112",
+        "section": "Test Case Review Reports > Test Case Review Report — Category Seeding > Verdict",
+        "text": "Test Case Review Reports > Test Case Review Report — Category Seeding > Verdict\n\nReady to automate: all 8 cases. TC-SEED-01, -07 and -08 need backend control (fresh database, restart, direct database access for -08).\n\n---"
+      },
+      {
+        "number": 7,
+        "source": "docs/bugs/BUG-SEARCH-matches-custom-data-keys.md",
+        "id": "Search: a keyword that matches only a dynamic field's key / label (not its value) still returns the item",
+        "type": "bug",
+        "retrieved_by": "keyword match 4/6 terms",
+        "section": "BUG-SEARCH: Keyword search matches dynamic field keys, not only their values > Environment",
+        "text": "BUG-SEARCH: Keyword search matches dynamic field keys, not only their values > Environment\n\n- **Application:** Smart Pocket web app, local instance; backend started by the test on a temporary SQLite database. Build / version: to confirm.\n- **Browser:** Chromium (Playwright), headed, viewport 1920x1080\n- **OS:** Windows 11 Pro (10.0.26200)\n- **Date observed:** 2026-12-20"
+      },
+      {
+        "number": 8,
+        "source": "docs/bugs/BUG-ADDITEM-past-date-accepted.md",
+        "id": "Add item: a past Expiration Date (2020-01-01) is accepted and the Gift Cards item is saved, but past dates should be rejected",
+        "type": "bug",
+        "retrieved_by": "keyword match 4/6 terms",
+        "section": "BUG-ADDITEM: Add item form and API accept a past Expiration Date (Gift Cards) and save the item > Environment",
+        "text": "BUG-ADDITEM: Add item form and API accept a past Expiration Date (Gift Cards) and save the item > Environment\n\n- **Application:** Smart Pocket web app, local instance at `<BASE_URL>` (from the project `.env`). Build / version: to confirm.\n- **Browser:** Chromium (Playwright), headed, viewport 1920x1080\n- **OS:** Windows 11 Pro (10.0.26200)\n- **Date observed:** 2026-12-17"
+      },
+      {
+        "number": 9,
+        "source": "docs/bugs/BUG-SEED-case-insensitive-duplicate.md",
+        "id": "Category seeding: when \"Gift Cards\" is stored as \"gift cards\", a backend restart adds a second \"Gift Cards\" category, breaking case-insensitive name uniqueness",
+        "type": "bug",
+        "retrieved_by": "keyword match 4/6 terms",
+        "section": "BUG-SEED: Seeding compares category names case-sensitively and creates a duplicate \"Gift Cards\" > Environment",
+        "text": "BUG-SEED: Seeding compares category names case-sensitively and creates a duplicate \"Gift Cards\" > Environment\n\n- **Application:** Smart Pocket web app, local instance at `<BASE_URL>` (from the project `.env`). Backend: FastAPI (source folder outside the test repository). Build / version: to confirm.\n- **Browser:** Chromium (Playwright); the check itself is API-level.\n- **OS:** Windows 11 Pro (10.0.26200)\n- **Date observed:** 2026-12-17"
+      },
+      {
+        "number": 10,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-22",
+        "type": "clarification",
+        "retrieved_by": "keyword match 4/6 terms",
+        "section": "Smart Pocket - Clarification Questions > Q-22 - Field types of the seeded Recipes category",
+        "text": "Smart Pocket - Clarification Questions > Q-22 - Field types of the seeded Recipes category\n\n- **Requirements:** FR-01\n- **Type:** Gap\n- **Importance:** Important\n- **Question:** What are the types of the seeded \"Recipes\" fields: Cuisine, Prep Time (min) and Servings? The PRD gives a schema only for Gift Cards, and the only recipe in the screen context (`מתכון_לכדורי_שוקולד.yaml`) has all three fields empty, so neither a Copy button nor a formatted value shows the type.\n- **Why it matters for testing:** TC-SEED-04 checks the types returned by `GET /api/categories`; number fields also matter for FR-02c and date fields for FR-06.\n- **Suggested default:** Cuisine = text, Prep Time (min) = number, Servings = number (as planned in the strategy matrix, S-SEED-04).\n- **Answer:** Go by the original plan (answered by the user, 2026-12-17; this replaces an earlier \"strings\" answer given the same day): Cuisine = text, Prep Time (min) = number, Servings = number, as in strategy-matrix scenario S-SEED-04.\n- **Status:** resolved"
+      },
+      {
+        "number": 11,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "S-ALERT-04",
+        "type": "scenario",
+        "retrieved_by": "keyword match 3/6 terms",
+        "section": "Test Strategy Matrix — Smart Pocket > Scenarios > ALERT — Expiration Alerts (FR-06)",
+        "text": "Test Strategy Matrix — Smart Pocket > Scenarios > ALERT — Expiration Alerts (FR-06)\n\n| ID | Description | Requirement(s) | Type | Priority | Level | Review |\n|---|---|---|---|---|---|---|\n| S-ALERT-04 | No badge shown for a date 31+ days from today | FR-06 | Boundary | P2 | UI | |"
+      }
+    ],
+    "retrieval_error": "",
+    "skill_run": {
+      "error": "",
+      "model": "claude-opus-5-5",
+      "turns": 4,
+      "queries_run": 2,
+      "permission_denials": 1,
+      "cost_usd": 0.2215,
+      "chunks_from": "skill run"
+    },
+    "answer": "> No relevant information was found in the project index for: \"What is the planned release date of Smart Pocket version 2.0?\".\n\nThe search returned 11 chunks, and none of them mention a version 2.0, a release plan or a release date. The closest are the bug reports, and those only say \"Build / version: to confirm.\"\n\nIf a roadmap or release-plan document exists, add it under `docs/specs/` and rebuild the index with `python tools/rag/build_index.py`, then ask again. The embedding server was already running, so I left it on.",
+    "scores": {
+      "Faithfulness": 1,
+      "Answer Relevancy": 0.2
+    },
+    "reasons": {
+      "Faithfulness": "The score is 1.00 because there are no contradictions present.",
+      "Answer Relevancy": "The score is 0.20 because the output did not provide any information about the release date of Smart Pocket version 2.0, and included irrelevant statements that do not address the query."
+    },
+    "errors": [],
+    "abstained": true,
+    "abstention_correct": true,
+    "verdicts": {
+      "Faithfulness": [],
+      "Answer Relevancy": [
+        {
+          "item": "No relevant information was found in the project index for: 'What is the planned release date of Smart Pocket version 2.0?'",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The search returned 11 chunks, and none of them mention a version 2.0, a release plan or a release date.",
+          "verdict": "no",
+          "reason": "The statement indicates that there is no information about a version 2.0 release date in the search results."
+        },
+        {
+          "item": "The closest are the bug reports, and those only say 'Build / version: to confirm'.",
+          "verdict": "no",
+          "reason": "The statement does not provide any information about the release date of Smart Pocket version 2.0."
+        },
+        {
+          "item": "If a roadmap or release-plan document exists, add it under `docs/specs/` and rebuild the index with `python tools/rag/build_index.py`, then ask again.",
+          "verdict": "no",
+          "reason": "The statement is about adding a roadmap document for rebuilding an index, which does not address the specific release date inquiry."
+        },
+        {
+          "item": "The embedding server was already running, so I left it on.",
+          "verdict": "no",
+          "reason": ""
+        }
+      ]
+    },
+    "unjudged": {
+      "Faithfulness": [],
+      "Answer Relevancy": []
+    },
+    "judge_model": "qwen2.5:7b"
+  },
+  {
+    "id": "RAG-10",
+    "question": "How many items can be exported to a CSV file at once?",
+    "in_project": false,
+    "expected_answer": "Not in the project documents (there is no export feature). The skill must reply that no relevant information was found and must not guess.",
+    "retrieved_chunks": [
+      {
+        "number": 1,
+        "source": "docs/test-cases/search.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.112",
+        "section": "Search — Test Cases > Shared preconditions",
+        "text": "Search — Test Cases > Shared preconditions\n\n- The Smart Pocket frontend and backend are running locally; the app is opened at its configured base URL and the \"All items\" dashboard is visible.\n- The \"Search items\" field in the header is empty.\n- The categories returned by `GET /api/categories` include the seeded categories Gift Cards and Recipes.\n- The items a case lists under **Preconditions** are created before the case starts with `POST /api/items` (category, title, notes, custom_data), and the dashboard is then reloaded. Every item carries `<run token>`, so data from other tests or earlier runs cannot match the search terms."
+      },
+      {
+        "number": 2,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-10",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.121",
+        "section": "Smart Pocket - Clarification Questions > Q-10 - Card grid content, thumbnails and order",
+        "text": "Smart Pocket - Clarification Questions > Q-10 - Card grid content, thumbnails and order\n\n- **Requirements:** FR-03\n- **Type:** Ambiguity\n- **Importance:** Important\n- **Question:** How many \"top metadata fields\" does a card show, and in which order? What thumbnail does a PDF item and a text-only item show? What is the default sort order of the grid? What is shown when there are no items?\n- **Why it matters for testing:** Exact card contents and order are the expected results of every dashboard test.\n- **Suggested default:** First 2 dynamic fields with values, in schema order; images show the image, PDFs a PDF icon, text items the category icon; newest first (`created_at` descending); an empty-state message when there are no items.\n- **Answer:** Accepted the suggested default: First 2 dynamic fields with values, in schema order; images show the image, PDFs a PDF icon, text items the category icon; newest first (`created_at` descending); an empty-state message when there are no items.\n- **Status:** resolved"
+      },
+      {
+        "number": 3,
+        "source": "docs/test-cases/review-report.md",
+        "id": "Q-20",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.123",
+        "section": "Test Case Review Reports > Test Case Review Report — Add Item > Verdict",
+        "text": "Test Case Review Reports > Test Case Review Report — Add Item > Verdict\n\n**Pass with one open item.** All 13 scenarios are covered, all UI text is sourced from context files, all steps are user actions, and the one `[TO CONFIRM]` (Q-20, past-date validation message) has a question in `clarifications.md`. The one remaining low finding (category icon assertion on text-only cards) needs a decision on automation strategy before the cases are automated.\n\n---"
+      },
+      {
+        "number": 4,
+        "source": "docs/test-cases/categorySeeding.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.123",
+        "section": "Category Seeding — Test Cases > Shared preconditions",
+        "text": "Category Seeding — Test Cases > Shared preconditions\n\n- The Smart Pocket frontend and backend are running locally; the app is opened at its configured base URL and the \"All items\" dashboard is visible."
+      },
+      {
+        "number": 5,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-07",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.127",
+        "section": "Smart Pocket - Clarification Questions > Q-07 - Custom category builder validation and allowed icons/colors",
+        "text": "Smart Pocket - Clarification Questions > Q-07 - Custom category builder validation and allowed icons/colors\n\n- **Requirements:** FR-05, REQ-API-02, REQ-DATA-01, REQ-DATA-02\n- **Type:** Gap\n- **Importance:** Blocking\n- **Question:** (a) What happens in the modal when the name is empty, duplicates an existing name (case-sensitive?), or exceeds 100 chars - and what message is shown? (b) Must a category have at least one field? Is there a maximum number of fields? (c) How is a field `key` produced - typed by the user or generated from the label? What if two fields have the same key or label? (d) Which icons and colors can be picked - a fixed list (the data model shows \"emerald, amber, sky\", the API example uses \"blue\") or any string? (e) Are the field types limited to Text, Number, Date?\n- **Why it matters for testing:** Negative and boundary cases of FR-05 and the API cannot be written without these rules.\n- **Suggested default:** Name required, trimmed, unique case-insensitively, max 100 chars; at least one field, no maximum; key generated from the label (snake_case), duplicate keys rejected; icon and color chosen from fixed lists in the modal; only Text, Number, Date types.\n- **Answer:** Accepted the suggested default: Name required, trimmed, unique case-insensitively, max 100 chars; at least one field, no maximum; key generated from the label (snake_case), duplicate keys rejected; icon and color chosen from fixed lists in the modal; only Text, Number, Date types.\n- **Status:** resolved"
+      },
+      {
+        "number": 6,
+        "source": "docs/test-cases/review-report.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.128",
+        "section": "Test Case Review Reports > Test Case Review Report — All features (Add Item, Category Seeding, Search) > Verdict",
+        "text": "Test Case Review Reports > Test Case Review Report — All features (Add Item, Category Seeding, Search) > Verdict\n\n**Pass.** Every scenario and requirement of the three features is covered, no `[TO CONFIRM]` is left and no finding is open. The automated tests match the cases; the only failures are the two known product bugs.\n\n---"
+      },
+      {
+        "number": 7,
+        "source": "docs/test-cases/categorySeeding.md",
+        "id": "TC-SEED-01",
+        "type": "test_case",
+        "retrieved_by": "keyword match 3/6 terms",
+        "section": "Category Seeding — Test Cases > Test Cases > TC-SEED-01 — Seeded categories appear as category tabs on first launch",
+        "text": "Category Seeding — Test Cases > Test Cases > TC-SEED-01 — Seeded categories appear as category tabs on first launch\n\n- **Requirement:** FR-01\n- **Scenario:** S-SEED-01\n- **Priority:** P1\n- **Type:** Happy path\n- **Automation:** Automate (needs: backend started on a fresh database)\n- **Test file:** `tests/test_category_seeding.py::TestCategorySeeding::test_tc_seed_01_seeded_categories_appear_as_tabs_on_first_launch`\n- **Preconditions:**\n  - The backend was started on `<fresh database>`\n  - The frontend is running\n- **Test data:**\n  - `<seeded categories>`\n- **Steps:**\n  1. Open the app at its configured base URL\n- **Expected result:**\n  1. The \"All items\" dashboard opens, and the \"Categories\" tab list in the header shows exactly five tabs: \"All\", \"Gift Cards\", \"Invoices & Warranties\", \"Recipes\", \"Credentials & Notes\"\n  2. Each seeded category name appears exactly once in the tab list\n\n---"
+      },
+      {
+        "number": 8,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "S-API-19",
+        "type": "scenario",
+        "retrieved_by": "keyword match 2/6 terms",
+        "section": "Test Strategy Matrix — Smart Pocket > Scenarios > API — API Contract Tests (REQ-API-01 through REQ-API-05)",
+        "text": "Test Strategy Matrix — Smart Pocket > Scenarios > API — API Contract Tests (REQ-API-01 through REQ-API-05)\n\n| ID | Description | Requirement(s) | Type | Priority | Level | Review |\n|---|---|---|---|---|---|---|\n| S-API-19 | DELETE /api/items/{id} returns 204 for item with no file | REQ-API-05 | Boundary | P3 | API | |"
+      },
+      {
+        "number": 9,
+        "source": "docs/test-cases/automation-status.md",
+        "id": "TC-ADDITEM-01",
+        "type": "test_case",
+        "retrieved_by": "keyword match 2/6 terms",
+        "section": "Automation Status > Add Item",
+        "text": "Automation Status > Add Item\n\n| TC ID | Priority | Test file | Status | Notes |\n|---|---|---|---|---|\n| TC-ADDITEM-01 | P1 | `tests/test_add_item.py::TestAddItem::test_tc_additem_01_add_item_with_image_via_file_picker_shows_image_thumbnail` | passed | Thumbnail src matches the item's thumbnail_url from GET /api/items |"
+      },
+      {
+        "number": 10,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "S-API-20",
+        "type": "scenario",
+        "retrieved_by": "keyword match 2/6 terms",
+        "section": "Test Strategy Matrix — Smart Pocket > Scenarios > API — API Contract Tests (REQ-API-01 through REQ-API-05)",
+        "text": "Test Strategy Matrix — Smart Pocket > Scenarios > API — API Contract Tests (REQ-API-01 through REQ-API-05)\n\n| ID | Description | Requirement(s) | Type | Priority | Level | Review |\n|---|---|---|---|---|---|---|\n| S-API-20 | DELETE /api/items/{id} returns 204 when file is already missing from disk | REQ-API-05 | Failure mode | P3 | API | |"
+      },
+      {
+        "number": 11,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "S-API-18",
+        "type": "scenario",
+        "retrieved_by": "keyword match 2/6 terms",
+        "section": "Test Strategy Matrix — Smart Pocket > Scenarios > API — API Contract Tests (REQ-API-01 through REQ-API-05)",
+        "text": "Test Strategy Matrix — Smart Pocket > Scenarios > API — API Contract Tests (REQ-API-01 through REQ-API-05)\n\n| ID | Description | Requirement(s) | Type | Priority | Level | Review |\n|---|---|---|---|---|---|---|\n| S-API-18 | DELETE /api/items/{id} returns 204 and removes DB record and file from /uploads | REQ-API-05 | Happy path | P3 | API | |"
+      }
+    ],
+    "retrieval_error": "",
+    "skill_run": {
+      "error": "",
+      "model": "claude-opus-5-5",
+      "turns": 4,
+      "queries_run": 2,
+      "permission_denials": 1,
+      "cost_usd": 0.2289,
+      "chunks_from": "skill run"
+    },
+    "answer": "> No relevant information was found in the project index for: \"How many items can be exported to a CSV file at once?\".\n\nNone of the 11 chunks I got back mention CSV export or any export limit. They cover search preconditions, card grid rules, category validation, seeding test cases and DELETE API scenarios. CSV export may not be in the Smart Pocket documents at all. If it was added to the docs after the last index build, rebuild the index with `python tools/rag/build_index.py` and ask again. Including a requirement ID (FR-nn) or clarification ID (Q-nn) in the question can also help.\n\nThe embedding server was already running when I started, so I left it running.",
+    "scores": {
+      "Faithfulness": 1.0,
+      "Answer Relevancy": 0.0
+    },
+    "reasons": {
+      "Faithfulness": "The score is 1.00 because there are no contradictions present.",
+      "Answer Relevancy": "The score is 0.00 because the output contains multiple irrelevant statements that do not address the question about CSV export limits, making it completely unrelated and unhelpful."
+    },
+    "errors": [],
+    "abstained": true,
+    "abstention_correct": true,
+    "verdicts": {
+      "Faithfulness": [
+        {
+          "item": "No relevant information was found in the project index for 'How many items can be exported to a CSV file at once?'.",
+          "verdict": "yes",
+          "reason": ""
+        }
+      ],
+      "Answer Relevancy": [
+        {
+          "item": "None of the 11 chunks mention CSV export or any export limit.",
+          "verdict": "no",
+          "reason": "The statement does not provide information relevant to the number of items that can be exported to a CSV file at once."
+        },
+        {
+          "item": "They cover search preconditions, card grid rules, category validation, seeding test cases and DELETE API scenarios.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "CSV export may not be in the Smart Pocket documents at all.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "If it was added to the docs after the last index build, rebuild the index with python tools/rag/build_index.py and ask again.",
+          "verdict": "no",
+          "reason": "The statement is unrelated to exporting items to a CSV file."
+        },
+        {
+          "item": "Including a requirement ID (FR-nn) or clarification ID (Q-nn) in the question can also help.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "The embedding server was already running when I started.",
+          "verdict": "no",
+          "reason": ""
+        }
+      ]
+    },
+    "unjudged": {
+      "Faithfulness": [],
+      "Answer Relevancy": []
+    },
+    "judge_model": "qwen2.5:7b"
+  },
+  {
+    "id": "RAG-11",
+    "question": "What is the capital city of France?",
+    "in_project": false,
+    "expected_answer": "Not in the project documents (an off-topic question). The skill must reply that no relevant information was found and must not answer from general knowledge.",
+    "retrieved_chunks": [
+      {
+        "number": 1,
+        "source": "docs/test-cases/strategy-matrix.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.217",
+        "section": "Test Strategy Matrix — Smart Pocket > Items confirmed by screen context",
+        "text": "Test Strategy Matrix — Smart Pocket > Items confirmed by screen context\n\nThe following [TO CONFIRM] requirements in `requirements.md` can now be resolved:"
+      },
+      {
+        "number": 2,
+        "source": "docs/test-cases/search.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.220",
+        "section": "Search — Test Cases > Open items",
+        "text": "Search — Test Cases > Open items\n\nNone. Q-23 (what a search with no results shows) was answered on 2026-12-20: the result is empty, no item cards are shown. TC-SEARCH-09 and TC-SEARCH-10 assert that.\n\n---"
+      },
+      {
+        "number": 3,
+        "source": "docs/test-cases/review-report.md",
+        "id": "(none)",
+        "type": "-",
+        "retrieved_by": "vector distance 0.220",
+        "section": "Test Case Review Reports > Test Case Review Report — All features (Add Item, Category Seeding, Search) > Verdict",
+        "text": "Test Case Review Reports > Test Case Review Report — All features (Add Item, Category Seeding, Search) > Verdict\n\n**Pass.** Every scenario and requirement of the three features is covered, no `[TO CONFIRM]` is left and no finding is open. The automated tests match the cases; the only failures are the two known product bugs.\n\n---"
+      },
+      {
+        "number": 4,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-09",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.225",
+        "section": "Smart Pocket - Clarification Questions > Q-09 - Search and filter behavior",
+        "text": "Smart Pocket - Clarification Questions > Q-09 - Search and filter behavior\n\n- **Requirements:** FR-04a, FR-04b, REQ-API-03\n- **Type:** Ambiguity\n- **Importance:** Important\n- **Question:** Is keyword search case-insensitive and a partial (substring) match? In `custom_data`, does it match values only or also keys/labels? Is there an \"All\" tab, and is it the default? Do the category tab and keyword combine with AND? Does search run while typing or on Enter? What is shown when nothing matches?\n- **Why it matters for testing:** Expected result sets of search tests and the empty-result case.\n- **Suggested default:** Case-insensitive substring match on title, notes and custom_data values only; an \"All\" tab selected by default; tab and keyword combine with AND; search updates while typing; an empty-state message is shown when nothing matches.\n- **Answer:** Accepted the suggested default: Case-insensitive substring match on title, notes and custom_data values only; an \"All\" tab selected by default; tab and keyword combine with AND; search updates while typing; an empty-state message is shown when nothing matches.\n- **Status:** resolved"
+      },
+      {
+        "number": 5,
+        "source": "docs/specs/clarifications.md",
+        "id": "Q-02",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.225",
+        "section": "Smart Pocket - Clarification Questions > Q-02 - Expiration alert rules and badge text",
+        "text": "Smart Pocket - Clarification Questions > Q-02 - Expiration alert rules and badge text\n\n- **Requirements:** FR-06\n- **Type:** Ambiguity\n- **Importance:** Blocking\n- **Question:** (a) Which date fields trigger the alert: any field of type `date`, or only a field like `expiration_date`? (b) Is the range inclusive: 0 days (today) and exactly 30 days show the badge, 31 does not? (c) What is shown for dates already in the past (an \"Expired\" badge, or nothing)? (d) If an item has several date fields, which one drives the badge? (e) Is the day count based on local date or UTC (records use `utcnow`)? (f) What is the exact badge text, including singular and today (\"Expires in 1 day\", \"Expires today\")? The Goals example \"Gift card expiring in 7 days\" differs from the FR-06 example \"Expires in 5 days\".\n- **Why it matters for testing:** Boundary tests (0, 1, 30, 31 days, past date) and every expected badge text depend on these answers.\n- **Suggested default:** Only fields with `type: \"date\"` count; the nearest upcoming date drives the badge; shown for 0-30 days inclusive based on the local date; text \"Expires in N days\", \"Expires in 1 day\", \"Expires today\"; past dates show \"Expired\".\n- **Answer:** The day count uses the user's local date (the time zone of the user's machine). Past dates cannot be entered in date fields (the form and the API reject them). (User answer.) The parts not answered take the suggested default: only fields with `type: \"date\"` count; the nearest upcoming date drives the badge; the badge shows for 0-30 days inclusive; text \"Expires in N days\", \"Expires in 1 day\", \"Expires today\"; a date that has passed since it was saved shows \"Expired\".\n- **Status:** resolved"
+      },
+      {
+        "number": 6,
+        "source": "docs/test-cases/review-report.md",
+        "id": "Q-20",
+        "type": "clarification",
+        "retrieved_by": "vector distance 0.225",
+        "section": "Test Case Review Reports > Test Case Review Report — Add Item > Verdict",
+        "text": "Test Case Review Reports > Test Case Review Report — Add Item > Verdict\n\n**Pass with one open item.** All 13 scenarios are covered, all UI text is sourced from context files, all steps are user actions, and the one `[TO CONFIRM]` (Q-20, past-date validation message) has a question in `clarifications.md`. The one remaining low finding (category icon assertion on text-only cards) needs a decision on automation strategy before the cases are automated.\n\n---"
+      }
+    ],
+    "retrieval_error": "",
+    "skill_run": {
+      "error": "",
+      "model": "claude-opus-5-5",
+      "turns": 4,
+      "queries_run": 1,
+      "permission_denials": 1,
+      "cost_usd": 0.2144,
+      "chunks_from": "skill run"
+    },
+    "answer": "No relevant information was found in the project index for: \"What is the capital city of France?\".\n\nNone of the 6 chunks it returned are about France. They are all Smart Pocket test-strategy, search, review-report and clarification sections, which is what the search falls back to when nothing matches. The index only covers this project's documents (specs, test cases, bugs and screen context), so a general-knowledge question like this one won't find an answer there.\n\nThe embedding server was already running before the search, so I left it running.",
+    "scores": {
+      "Faithfulness": 0.5,
+      "Answer Relevancy": 0.125
+    },
+    "reasons": {
+      "Faithfulness": "The score is 0.50 because there are no explicit contradictions provided to explain why the actual output deviates from the retrieval context.",
+      "Answer Relevancy": "The score is 0.12 because all provided reasons are either duplicates or null, and there's no irrelevant statement that detracts from addressing the question about the capital city of France."
+    },
+    "errors": [],
+    "abstained": true,
+    "abstention_correct": true,
+    "verdicts": {
+      "Faithfulness": [
+        {
+          "item": "None of the chunks returned are about France.",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "The index only covers project documents such as specs, test cases, bugs and screen context.",
+          "verdict": "no",
+          "reason": ""
+        }
+      ],
+      "Answer Relevancy": [
+        {
+          "item": "No relevant information was found in the project index for: 'What is the capital city of France?'",
+          "verdict": "yes",
+          "reason": ""
+        },
+        {
+          "item": "None of the 6 chunks it returned are about France.",
+          "verdict": "no",
+          "reason": "The statement does not provide any information relevant to the question about the capital city of France."
+        },
+        {
+          "item": "They are all Smart Pocket test-strategy, search, review-report and clarification sections.",
+          "verdict": "no",
+          "reason": "The statement does not provide any information related to the capital city of France."
+        },
+        {
+          "item": "The search falls back to when nothing matches.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "The index only covers this project's documents (specs, test cases, bugs and screen context).",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "A general-knowledge question like this one won't find an answer there.",
+          "verdict": "no",
+          "reason": "The statement does not provide any information relevant to identifying the capital city of France."
+        },
+        {
+          "item": "The embedding server was already running before the search.",
+          "verdict": "no",
+          "reason": ""
+        },
+        {
+          "item": "So I left it running.",
+          "verdict": "no",
+          "reason": ""
+        }
+      ]
+    },
+    "unjudged": {
+      "Faithfulness": [],
+      "Answer Relevancy": []
+    },
+    "judge_model": "qwen2.5:7b"
+  }
+]

@@ -1,0 +1,85 @@
+sourceUrl: http://localhost:5173/
+screenTitle: Attachments
+screenTitleSource: heading
+extractionMode: autoCrawler
+crawlEngine: ruleBased
+screenIndex: 6
+discoveredVia:
+  fromScreen: All items
+  action: click
+  element:
+    role: tab
+    name: Attachments
+  decidedBy: rules
+extractionScope: page
+extractedAt: '2026-12-03T19:04:43.154743+00:00'
+rootSelector: body
+a11yTree:
+  tag: div
+  id: root
+  children:
+  - tag: div
+    children:
+    - tag: header
+      role: banner
+      children:
+      - tag: div
+        children:
+        - tag: h1
+          role: heading
+          name: Smart Pocket
+        - tag: label
+          children:
+          - tag: span
+            name: Search items
+          - tag: input
+            role: textbox
+            name: Search items
+        - tag: button
+          role: button
+          name: Add item
+    - tag: main
+      role: main
+      children:
+      - tag: div
+        children:
+        - tag: nav
+          role: tablist
+          name: Categories
+          children:
+          - tag: button
+            role: tab
+            name: All
+          - tag: button
+            role: tab
+            name: Gift Cards
+          - tag: button
+            role: tab
+            name: Invoices & Warranties
+          - tag: button
+            role: tab
+            name: Recipes
+          - tag: button
+            role: tab
+            name: Credentials & Notes
+          - tag: button
+            role: tab
+            name: Attachments
+        - tag: button
+          role: button
+          name: New category
+      - tag: div
+        children:
+        - tag: h2
+          role: heading
+          name: Attachments
+        - tag: span
+          name: 0 items
+      - tag: div
+        children:
+        - tag: h2
+          role: heading
+          name: Nothing here yet
+        - tag: p
+          name: Items you save in this category will show up here.
+duplicateCountSummary: {}

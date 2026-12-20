@@ -1,0 +1,99 @@
+sourceUrl: http://localhost:5173/
+screenTitle: Dishwasher warranty
+screenTitleSource: dialog
+extractionMode: autoCrawler
+crawlEngine: ruleBased
+screenIndex: 23
+discoveredVia:
+  fromScreen: Dishwasher warranty
+  action: click
+  element:
+    role: button
+    name: Copy notes
+  decidedBy: rules
+extractionScope: modal
+extractedAt: '2026-12-03T19:06:29.960078+00:00'
+rootSelector: dialog.m-0.h-full.max-h-none
+a11yTree:
+  tag: dialog
+  name: Dishwasher warranty
+  children:
+  - tag: div
+    children:
+    - tag: div
+      children:
+      - tag: div
+        children:
+        - tag: span
+          name: Invoices & Warranties
+        - tag: h2
+          id: item-detail-title
+          role: heading
+          name: Dishwasher warranty
+      - tag: button
+        role: button
+        name: Close
+    - tag: div
+      children:
+      - tag: section
+        children:
+        - tag: h3
+          role: heading
+          name: Details
+        - tag: dl
+          children:
+          - tag: div
+            children:
+            - tag: dt
+              name: Store Name
+            - tag: dd
+              children:
+              - tag: span
+                name: KSP
+              - tag: button
+                role: button
+                name: Copied
+                duplicateCount: 2
+          - tag: div
+            children:
+            - tag: dt
+              name: Purchase Date
+            - tag: span
+              name: 14 Mar 2025
+          - tag: div
+            children:
+            - tag: dt
+              name: Price (ILS)
+            - tag: span
+              name: 2,490
+          - tag: div
+            children:
+            - tag: dt
+              name: Warranty Expiration
+            - tag: span
+              name: 14 Mar 2027
+      - tag: section
+        children:
+        - tag: div
+          children:
+          - tag: h3
+            role: heading
+            name: Notes
+          - tag: button
+            role: button
+            name: Copied
+            duplicateCount: 2
+        - tag: p
+          name: 'Bosch Serie 4. Service: *2266'
+      - tag: p
+        name: Added 4 Nov 2026, 09:51 · Updated 4 Nov 2026, 10:27
+    - tag: div
+      children:
+      - tag: button
+        role: button
+        name: Delete
+      - tag: button
+        role: button
+        name: Edit
+duplicateCountSummary:
+  button:Copied: 2

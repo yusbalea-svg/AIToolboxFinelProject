@@ -1,0 +1,99 @@
+sourceUrl: http://localhost:5173/
+screenTitle: תו קנייה - שופרסל
+screenTitleSource: dialog
+extractionMode: autoCrawler
+crawlEngine: ruleBased
+screenIndex: 24
+discoveredVia:
+  fromScreen: תו קנייה - שופרסל
+  action: click
+  element:
+    role: button
+    name: Copy Voucher Code
+  decidedBy: rules
+extractionScope: modal
+extractedAt: '2026-12-03T19:06:38.056937+00:00'
+rootSelector: dialog.m-0.h-full.max-h-none
+a11yTree:
+  tag: dialog
+  name: תו קנייה - שופרסל
+  children:
+  - tag: div
+    children:
+    - tag: div
+      children:
+      - tag: div
+        children:
+        - tag: span
+          name: Gift Cards
+        - tag: h2
+          id: item-detail-title
+          role: heading
+          name: תו קנייה - שופרסל
+      - tag: button
+        role: button
+        name: Close
+    - tag: div
+      children:
+      - tag: section
+        children:
+        - tag: h3
+          role: heading
+          name: Details
+        - tag: dl
+          children:
+          - tag: div
+            children:
+            - tag: dt
+              name: Store Name
+            - tag: dd
+              children:
+              - tag: span
+                name: Shufersal
+              - tag: button
+                role: button
+                name: Copied
+                duplicateCount: 2
+          - tag: div
+            children:
+            - tag: dt
+              name: Voucher Code
+            - tag: dd
+              children:
+              - tag: span
+                name: SH-99812
+              - tag: button
+                role: button
+                name: Copied
+                duplicateCount: 2
+          - tag: div
+            children:
+            - tag: dt
+              name: Amount (ILS)
+            - tag: span
+              name: '100'
+          - tag: div
+            children:
+            - tag: dt
+              name: Expiration Date
+            - tag: span
+              name: 23 May 2027
+      - tag: section
+        children:
+        - tag: h3
+          role: heading
+          name: Notes
+        - tag: p
+          name: No notes.
+      - tag: p
+        name: Added 4 Nov 2026, 09:51
+    - tag: div
+      children:
+      - tag: button
+        role: button
+        name: Delete
+      - tag: button
+        role: button
+        name: Edit
+duplicateCountSummary:
+  button:Copied: 2

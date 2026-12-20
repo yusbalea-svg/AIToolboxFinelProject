@@ -1,0 +1,114 @@
+sourceUrl: http://localhost:5173/
+screenTitle: Computer lenovo
+screenTitleSource: dialog
+extractionMode: autoCrawler
+crawlEngine: ruleBased
+screenIndex: 9
+discoveredVia:
+  fromScreen: All items
+  action: click
+  element:
+    role: button
+    name: Open Computer lenovo
+  decidedBy: rules
+extractionScope: modal
+extractedAt: '2026-12-03T19:04:48.409463+00:00'
+rootSelector: dialog.m-0.h-full.max-h-none
+a11yTree:
+  tag: dialog
+  name: Computer lenovo
+  children:
+  - tag: div
+    children:
+    - tag: div
+      children:
+      - tag: div
+        children:
+        - tag: span
+          name: Invoices & Warranties
+        - tag: h2
+          id: item-detail-title
+          role: heading
+          name: Computer lenovo
+      - tag: button
+        role: button
+        name: Close
+    - tag: div
+      children:
+      - tag: div
+        children:
+        - tag: div
+          children:
+          - tag: iframe
+            name: Computer lenovo (PDF)
+          - tag: a
+            role: link
+            name: Open PDF
+            hidden: true
+            children:
+            - tag: img
+              role: img
+              name: First page of Computer lenovo
+              hidden: true
+            - tag: span
+              name: PDF
+              hidden: true
+        - tag: a
+          role: link
+          name: Open file in a new tab
+      - tag: div
+        children:
+        - tag: section
+          children:
+          - tag: h3
+            role: heading
+            name: Details
+          - tag: dl
+            children:
+            - tag: div
+              children:
+              - tag: dt
+                name: Store Name
+              - tag: dd
+                children:
+                - tag: span
+                  name: lenovo
+                - tag: button
+                  role: button
+                  name: Copy Store Name
+            - tag: div
+              children:
+              - tag: dt
+                name: Purchase Date
+              - tag: span
+                name: 4 Nov 2026
+            - tag: div
+              children:
+              - tag: dt
+                name: Price (ILS)
+              - tag: span
+                name: 4,200
+            - tag: div
+              children:
+              - tag: dt
+                name: Warranty Expiration
+              - tag: span
+                name: 25 Jun 2027
+        - tag: section
+          children:
+          - tag: h3
+            role: heading
+            name: Notes
+          - tag: p
+            name: No notes.
+        - tag: p
+          name: Added 4 Nov 2026, 10:31 · Updated 4 Nov 2026, 10:35
+    - tag: div
+      children:
+      - tag: button
+        role: button
+        name: Delete
+      - tag: button
+        role: button
+        name: Edit
+duplicateCountSummary: {}

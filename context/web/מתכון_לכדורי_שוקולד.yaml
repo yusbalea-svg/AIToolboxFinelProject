@@ -1,0 +1,99 @@
+sourceUrl: http://localhost:5173/
+screenTitle: מתכון לכדורי שוקולד
+screenTitleSource: dialog
+extractionMode: autoCrawler
+crawlEngine: ruleBased
+screenIndex: 11
+discoveredVia:
+  fromScreen: All items
+  action: click
+  element:
+    role: button
+    name: Open מתכון לכדורי שוקולד
+  decidedBy: rules
+extractionScope: modal
+extractedAt: '2026-12-03T19:04:51.001296+00:00'
+rootSelector: dialog.m-0.h-full.max-h-none
+a11yTree:
+  tag: dialog
+  name: מתכון לכדורי שוקולד
+  children:
+  - tag: div
+    children:
+    - tag: div
+      children:
+      - tag: div
+        children:
+        - tag: span
+          name: Recipes
+        - tag: h2
+          id: item-detail-title
+          role: heading
+          name: מתכון לכדורי שוקולד
+      - tag: button
+        role: button
+        name: Close
+    - tag: div
+      children:
+      - tag: div
+        children:
+        - tag: a
+          role: link
+          name: Open full size
+          children:
+          - tag: img
+            role: img
+            name: מתכון לכדורי שוקולד
+        - tag: a
+          role: link
+          name: Open file in a new tab
+      - tag: div
+        children:
+        - tag: section
+          children:
+          - tag: h3
+            role: heading
+            name: Details
+          - tag: dl
+            children:
+            - tag: div
+              children:
+              - tag: dt
+                name: Cuisine
+              - tag: span
+                name: —
+            - tag: div
+              children:
+              - tag: dt
+                name: Prep Time (min)
+              - tag: span
+                name: —
+            - tag: div
+              children:
+              - tag: dt
+                name: Servings
+              - tag: span
+                name: —
+        - tag: section
+          children:
+          - tag: div
+            children:
+            - tag: h3
+              role: heading
+              name: Notes
+            - tag: button
+              role: button
+              name: Copy notes
+          - tag: p
+            name: מתכון של אפרת ושדי
+        - tag: p
+          name: Added 4 Nov 2026, 10:10
+    - tag: div
+      children:
+      - tag: button
+        role: button
+        name: Delete
+      - tag: button
+        role: button
+        name: Edit
+duplicateCountSummary: {}
